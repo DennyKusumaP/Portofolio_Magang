@@ -1,21 +1,21 @@
-import { Q as QueryClient } from "../_libs/tanstack__query-core.mjs";
 import { Q as QueryClientProvider } from "../_libs/tanstack__react-query.mjs";
-import { c as createRouter, a as createRootRouteWithContext, u as useRouter, L as Link, O as Outlet, H as HeadContent, S as Scripts, b as createFileRoute, l as lazyRouteComponent } from "../_libs/tanstack__react-router.mjs";
-import { r as reactExports, j as jsxRuntimeExports } from "../_libs/react.mjs";
+import { Q as QueryClient } from "../_libs/tanstack__query-core.mjs";
+import { c as createRouter, a as createRootRouteWithContext, b as createFileRoute, l as lazyRouteComponent, H as HeadContent, S as Scripts, O as Outlet, u as useRouter, L as Link } from "../_libs/tanstack__react-router.mjs";
+import { j as jsxRuntimeExports, r as reactExports } from "../_libs/react.mjs";
 import "../_libs/tanstack__router-core.mjs";
 import "../_libs/tanstack__history.mjs";
 import "../_libs/cookie-es.mjs";
 import "../_libs/seroval.mjs";
-import "../_libs/unenv.mjs";
-
-
-
 import "../_libs/seroval-plugins.mjs";
-
-
+import "node:stream/web";
+import "node:stream";
 import "../_libs/react-dom.mjs";
+import "util";
+import "crypto";
+import "async_hooks";
+import "stream";
 import "../_libs/isbot.mjs";
-const appCss = "/assets/styles-CeQ-1onG.css";
+const appCss = "/assets/styles-BsrlKUQw.css";
 function reportLovableError(error, context = {}) {
   if (typeof window === "undefined") return;
   window.__lovableEvents?.captureException?.(
@@ -34,15 +34,15 @@ function reportLovableError(error, context = {}) {
 }
 function NotFoundComponent() {
   return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex min-h-screen items-center justify-center bg-background px-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "max-w-md text-center", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-7xl font-bold text-foreground", children: "404" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "mt-4 text-xl font-semibold text-foreground", children: "Page not found" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-2 text-sm text-muted-foreground", children: "The page you're looking for doesn't exist or has been moved." }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-mono text-xs uppercase tracking-widest text-primary", children: "404" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "mt-2 font-display text-3xl font-bold text-foreground", children: "Halaman tidak ditemukan" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-2 text-sm text-muted-foreground", children: "Halaman yang kamu cari tidak tersedia atau sudah dipindahkan." }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-6", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
       Link,
       {
         to: "/",
-        className: "inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90",
-        children: "Go home"
+        className: "inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90",
+        children: "Kembali ke Beranda"
       }
     ) })
   ] }) });
@@ -51,29 +51,32 @@ function ErrorComponent({ error, reset }) {
   console.error(error);
   const router2 = useRouter();
   reactExports.useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportLovableError(error instanceof Error ? error : new Error(String(error)), {
+      boundary: "tanstack_root_error_component"
+    });
   }, [error]);
   return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex min-h-screen items-center justify-center bg-background px-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "max-w-md text-center", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-xl font-semibold tracking-tight text-foreground", children: "This page didn't load" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-2 text-sm text-muted-foreground", children: "Something went wrong on our end. You can try refreshing or head back home." }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "font-display text-xl font-semibold tracking-tight text-foreground", children: "Terjadi kesalahan saat memuat halaman" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-2 text-sm text-muted-foreground", children: "Coba muat ulang halaman atau kembali ke beranda." }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-6 flex flex-wrap justify-center gap-2", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(
         "button",
         {
+          type: "button",
           onClick: () => {
             router2.invalidate();
             reset();
           },
-          className: "inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90",
-          children: "Try again"
+          className: "inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90",
+          children: "Coba lagi"
         }
       ),
       /* @__PURE__ */ jsxRuntimeExports.jsx(
         "a",
         {
           href: "/",
-          className: "inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent",
-          children: "Go home"
+          className: "inline-flex items-center justify-center rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
+          children: "Beranda"
         }
       )
     ] })
@@ -84,14 +87,19 @@ const Route$3 = createRootRouteWithContext()({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Denny Kusuma Putra — Portofolio" },
+      {
+        name: "description",
+        content: "Portofolio Denny Kusuma Putra — Mahasiswa S1 Teknik Informatika UNESA, Web Developer, UI/UX Designer, dan Ketua Divisi Robot Sepak Bola Humanoid."
+      },
+      { name: "author", content: "Denny Kusuma Putra" },
+      { property: "og:title", content: "Denny Kusuma Putra — Portofolio" },
+      {
+        property: "og:description",
+        content: "Web Development, UI/UX Design, dan Robotika Humanoid."
+      },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" }
+      { name: "twitter:card", content: "summary_large_image" }
     ],
     links: [
       {
@@ -110,7 +118,7 @@ const Route$3 = createRootRouteWithContext()({
   errorComponent: ErrorComponent
 });
 function RootShell({ children }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("html", { lang: "en", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("html", { lang: "id", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("head", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(HeadContent, {}) }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("body", { children: [
       children,
@@ -122,25 +130,25 @@ function RootComponent() {
   const { queryClient } = Route$3.useRouteContext();
   return /* @__PURE__ */ jsxRuntimeExports.jsx(QueryClientProvider, { client: queryClient, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Outlet, {}) });
 }
-const $$splitComponentImporter$2 = () => import("./projects-CUxpBTpD.mjs");
+const $$splitComponentImporter$2 = () => import("./projects-DZpvzMPU.mjs");
 const Route$2 = createFileRoute("/projects")({
   head: () => ({
     meta: [{
       title: "Proyek — Denny Kusuma Putra"
     }, {
       name: "description",
-      content: "Kumpulan proyek Web Development dan Robotika oleh Denny Kusuma Putra, termasuk Robot Sepak Bola Humanoid dan UI/UX Design."
+      content: "Kumpulan proyek Web Development, Robotika Humanoid, dan UI/UX Design oleh Denny Kusuma Putra."
     }, {
       property: "og:title",
       content: "Proyek — Denny Kusuma Putra"
     }, {
       property: "og:description",
-      content: "Web, Robotika, dan UI/UX projects."
+      content: "Galeri proyek Web, Robotika, dan UI/UX."
     }]
   }),
   component: lazyRouteComponent($$splitComponentImporter$2, "component")
 });
-const $$splitComponentImporter$1 = () => import("./contact-C4BlTfZc.mjs");
+const $$splitComponentImporter$1 = () => import("./contact-Esxzn8vw.mjs");
 const Route$1 = createFileRoute("/contact")({
   head: () => ({
     meta: [{
@@ -159,20 +167,20 @@ const Route$1 = createFileRoute("/contact")({
   component: lazyRouteComponent($$splitComponentImporter$1, "component")
 });
 const Foto_Profil = "/assets/Foto-Profil-BJsJqnPr.jpeg";
-const $$splitComponentImporter = () => import("./index-CrPWZEvF.mjs");
+const $$splitComponentImporter = () => import("./routes-Bz0qbqlZ.mjs");
 const Route = createFileRoute("/")({
   head: () => ({
     meta: [{
       title: "Denny Kusuma Putra — Web Developer & Robotics Enthusiast"
     }, {
       name: "description",
-      content: "Portofolio Denny Kusuma Putra, mahasiswa S1 Teknik Informatika Universitas Negeri Surabaya dengan minat Web Development dan Robotika."
+      content: "Portofolio Denny Kusuma Putra, mahasiswa Semester 6 S1 Teknik Informatika Universitas Negeri Surabaya yang memiliki minat pada UI/UX Design, Web Development, Desain 3D, dan Robotika."
     }, {
       property: "og:title",
       content: "Denny Kusuma Putra — Portofolio"
     }, {
       property: "og:description",
-      content: "Web Developer & Ketua Divisi Robot Sepak Bola Humanoid Dewo Robotic UNESA."
+      content: "Web Developer, 3D Modeling & Ketua Tim KRSBI-H Dewo Robotic UNESA (Juara 3 KSTI 2026)."
     }, {
       property: "og:image",
       content: Foto_Profil

@@ -1,647 +1,710 @@
-import { g as global } from "./unenv.mjs";
-var M = ((i) => (i[i.AggregateError = 1] = "AggregateError", i[i.ArrowFunction = 2] = "ArrowFunction", i[i.ErrorPrototypeStack = 4] = "ErrorPrototypeStack", i[i.ObjectAssign = 8] = "ObjectAssign", i[i.BigIntTypedArray = 16] = "BigIntTypedArray", i[i.RegExp = 32] = "RegExp", i))(M || {});
-var v = Symbol.asyncIterator, pr = Symbol.hasInstance, R = Symbol.isConcatSpreadable, C = Symbol.iterator, dr = Symbol.match, gr = Symbol.matchAll, yr = Symbol.replace, Nr = Symbol.search, br = Symbol.species, vr = Symbol.split, Cr = Symbol.toPrimitive, P = Symbol.toStringTag, Ar = Symbol.unscopables;
-var tt = { 0: "Symbol.asyncIterator", 1: "Symbol.hasInstance", 2: "Symbol.isConcatSpreadable", 3: "Symbol.iterator", 4: "Symbol.match", 5: "Symbol.matchAll", 6: "Symbol.replace", 7: "Symbol.search", 8: "Symbol.species", 9: "Symbol.split", 10: "Symbol.toPrimitive", 11: "Symbol.toStringTag", 12: "Symbol.unscopables" }, ve = { [v]: 0, [pr]: 1, [R]: 2, [C]: 3, [dr]: 4, [gr]: 5, [yr]: 6, [Nr]: 7, [br]: 8, [vr]: 9, [Cr]: 10, [P]: 11, [Ar]: 12 }, nt = { 0: v, 1: pr, 2: R, 3: C, 4: dr, 5: gr, 6: yr, 7: Nr, 8: br, 9: vr, 10: Cr, 11: P, 12: Ar }, ot = { 2: "!0", 3: "!1", 1: "void 0", 0: "null", 4: "-0", 5: "1/0", 6: "-1/0", 7: "0/0" }, o = void 0, at = { 2: true, 3: false, 1: o, 0: null, 4: -0, 5: Number.POSITIVE_INFINITY, 6: Number.NEGATIVE_INFINITY, 7: Number.NaN };
-var Ce = { 0: "Error", 1: "EvalError", 2: "RangeError", 3: "ReferenceError", 4: "SyntaxError", 5: "TypeError", 6: "URIError" }, st = { 0: Error, 1: EvalError, 2: RangeError, 3: ReferenceError, 4: SyntaxError, 5: TypeError, 6: URIError };
-function c(e, r, t, n, a, s, i, u, l, g, S, d) {
-  return { t: e, i: r, s: t, c: n, m: a, p: s, e: i, a: u, f: l, b: g, o: S, l: d };
+const PROMISE_CONSTRUCTOR = () => {
+  const resolver = {
+    p: 0,
+    s: 0,
+    f: 0
+  };
+  resolver.p = new Promise((resolve, reject) => {
+    resolver.s = resolve;
+    resolver.f = reject;
+  });
+  return resolver;
+};
+const PROMISE_SUCCESS = (resolver, data) => {
+  resolver.s(data);
+  resolver.p.s = 1;
+  resolver.p.v = data;
+};
+const PROMISE_FAILURE = (resolver, data) => {
+  resolver.f(data);
+  resolver.p.s = 2;
+  resolver.p.v = data;
+};
+const SERIALIZED_PROMISE_CONSTRUCTOR = /* @__PURE__ */ PROMISE_CONSTRUCTOR.toString();
+const SERIALIZED_PROMISE_SUCCESS = /* @__PURE__ */ PROMISE_SUCCESS.toString();
+const SERIALIZED_PROMISE_FAILURE = /* @__PURE__ */ PROMISE_FAILURE.toString();
+const STREAM_CONSTRUCTOR = (live) => {
+  const buffer = [];
+  const listeners = [];
+  let alive = true;
+  let success = false;
+  let count = 0;
+  const internal = {
+    flush(value, mode, x) {
+      live > 1 || buffer.push(value);
+      for (x = 0; x < count; x++) {
+        const listener = listeners[x];
+        if (listener) listener[mode](value);
+      }
+    },
+    up(listener, x, z, current) {
+      for (x = 0, z = buffer.length; x < z; x++) {
+        current = buffer[x];
+        if (!alive && x === z - 1) listener[success ? "return" : "throw"](current);
+        else listener.next(current);
+      }
+    },
+    on(listener, temp = 0) {
+      if (live > 1) throw new Error("Stream consumed");
+      let subscribed = alive;
+      if (alive) {
+        for (temp = 0; temp < count; temp++) if (!listeners[temp]) break;
+        if (temp === count) count++;
+        listeners[temp] = listener;
+      }
+      internal.up(listener);
+      if (live) {
+        live = 2;
+        buffer.length = 0;
+      }
+      return () => {
+        if (alive && subscribed) {
+          subscribed = false;
+          listeners[temp] = void 0;
+          while (count > 0 && !listeners[count - 1]) count--;
+          listeners.length = count;
+        }
+      };
+    }
+  };
+  return {
+    __SEROVAL_STREAM__: true,
+    on(listener) {
+      return internal.on(listener);
+    },
+    next(value) {
+      if (alive) internal.flush(value, "next");
+    },
+    throw(value) {
+      if (alive) {
+        internal.flush(value, "throw");
+        alive = false;
+        success = false;
+        listeners.length = 0;
+      }
+    },
+    return(value) {
+      if (alive) {
+        internal.flush(value, "return");
+        alive = false;
+        success = true;
+        listeners.length = 0;
+      }
+    }
+  };
+};
+const SERIALIZED_STREAM_CONSTRUCTOR = /* @__PURE__ */ STREAM_CONSTRUCTOR.toString();
+const ITERATOR_CONSTRUCTOR = (symbol) => (sequence) => () => {
+  let index = 0;
+  const instance = {
+    [symbol]() {
+      return instance;
+    },
+    next() {
+      if (index > sequence.d) return {
+        done: true,
+        value: void 0
+      };
+      const currentIndex = index++;
+      const data = sequence.v[currentIndex];
+      if (currentIndex === sequence.t) throw data;
+      return {
+        done: currentIndex === sequence.d,
+        value: data
+      };
+    }
+  };
+  return instance;
+};
+const SERIALIZED_ITERATOR_CONSTRUCTOR = /* @__PURE__ */ ITERATOR_CONSTRUCTOR.toString();
+const ASYNC_ITERATOR_CONSTRUCTOR = (symbol, createPromise) => (stream) => () => {
+  let count = 0;
+  let doneAt = -1;
+  let isThrow = false;
+  const buffer = [];
+  const pending = [];
+  const internal = { finalize(i = 0, len = pending.length) {
+    for (; i < len; i++) pending[i].s({
+      done: true,
+      value: void 0
+    });
+  } };
+  stream.on({
+    next(value) {
+      const temp = pending.shift();
+      if (temp) temp.s({
+        done: false,
+        value
+      });
+      buffer.push(value);
+    },
+    throw(value) {
+      const temp = pending.shift();
+      if (temp) temp.f(value);
+      internal.finalize();
+      doneAt = buffer.length;
+      isThrow = true;
+      buffer.push(value);
+    },
+    return(value) {
+      const temp = pending.shift();
+      if (temp) temp.s({
+        done: true,
+        value
+      });
+      internal.finalize();
+      doneAt = buffer.length;
+      buffer.push(value);
+    }
+  });
+  const instance = {
+    [symbol]() {
+      return instance;
+    },
+    next() {
+      if (doneAt === -1) {
+        const index2 = count++;
+        if (index2 >= buffer.length) {
+          const temp = createPromise();
+          pending.push(temp);
+          return temp.p;
+        }
+        return {
+          done: false,
+          value: buffer[index2]
+        };
+      }
+      if (count > doneAt) return {
+        done: true,
+        value: void 0
+      };
+      const index = count++;
+      const value = buffer[index];
+      if (index !== doneAt) return {
+        done: false,
+        value
+      };
+      if (isThrow) throw value;
+      return {
+        done: true,
+        value
+      };
+    }
+  };
+  return instance;
+};
+const SERIALIZED_ASYNC_ITERATOR_CONSTRUCTOR = /* @__PURE__ */ ASYNC_ITERATOR_CONSTRUCTOR.toString();
+const ARRAY_BUFFER_CONSTRUCTOR = (b64) => {
+  const decoded = atob(b64);
+  const length = decoded.length;
+  const arr = new Uint8Array(length);
+  for (let i = 0; i < length; i++) arr[i] = decoded.charCodeAt(i);
+  return arr.buffer;
+};
+const SERIALIZED_ARRAY_BUFFER_CONSTRUCTOR = /* @__PURE__ */ ARRAY_BUFFER_CONSTRUCTOR.toString();
+const SYM_ASYNC_ITERATOR = Symbol.asyncIterator;
+const SYM_HAS_INSTANCE = Symbol.hasInstance;
+const SYM_IS_CONCAT_SPREADABLE = Symbol.isConcatSpreadable;
+const SYM_ITERATOR = Symbol.iterator;
+const SYM_MATCH = Symbol.match;
+const SYM_MATCH_ALL = Symbol.matchAll;
+const SYM_REPLACE = Symbol.replace;
+const SYM_SEARCH = Symbol.search;
+const SYM_SPECIES = Symbol.species;
+const SYM_SPLIT = Symbol.split;
+const SYM_TO_PRIMITIVE = Symbol.toPrimitive;
+const SYM_TO_STRING_TAG = Symbol.toStringTag;
+const SYM_UNSCOPABLES = Symbol.unscopables;
+const TEMPORAL_TYPE_NAME = {
+  [0]: "Instant",
+  [1]: "Duration",
+  [2]: "PlainDate",
+  [3]: "PlainDateTime",
+  [4]: "PlainMonthDay",
+  [5]: "PlainTime",
+  [6]: "PlainYearMonth",
+  [7]: "ZonedDateTime"
+};
+const SYMBOL_REF = {
+  [0]: SYM_ASYNC_ITERATOR,
+  [1]: SYM_HAS_INSTANCE,
+  [2]: SYM_IS_CONCAT_SPREADABLE,
+  [3]: SYM_ITERATOR,
+  [4]: SYM_MATCH,
+  [5]: SYM_MATCH_ALL,
+  [6]: SYM_REPLACE,
+  [7]: SYM_SEARCH,
+  [8]: SYM_SPECIES,
+  [9]: SYM_SPLIT,
+  [10]: SYM_TO_PRIMITIVE,
+  [11]: SYM_TO_STRING_TAG,
+  [12]: SYM_UNSCOPABLES
+};
+function createSymbolStringTable() {
+  const result = {};
+  for (let i = 0; i <= 12; i++) result[i] = SYMBOL_REF[i].description;
+  return result;
 }
-function B(e) {
-  return c(2, o, e, o, o, o, o, o, o, o, o, o);
+const SYMBOL_STRING = /* @__PURE__ */ createSymbolStringTable();
+function createInverseSymbolTable() {
+  const result = {};
+  for (let i = 0; i <= 12; i++) result[SYMBOL_REF[i]] = i;
+  return result;
 }
-var H = B(2), J = B(3), Ae = B(1), Ee = B(0), it = B(4), ut = B(5), lt = B(6), ct = B(7);
-function mn(e) {
-  switch (e) {
-    case '"':
+const INV_SYMBOL_REF = /* @__PURE__ */ createInverseSymbolTable();
+const CONSTANT_STRING = {
+  [2]: "!0",
+  [3]: "!1",
+  [1]: "void 0",
+  [0]: "null",
+  [4]: "-0",
+  [5]: "1/0",
+  [6]: "-1/0",
+  [7]: "0/0"
+};
+const CONSTANT_VAL = {
+  [2]: true,
+  [3]: false,
+  [1]: void 0,
+  [0]: null,
+  [4]: -0,
+  [5]: Infinity,
+  [6]: -Infinity,
+  [7]: NaN
+};
+const ERROR_CONSTRUCTOR = {
+  [0]: Error,
+  [1]: EvalError,
+  [2]: RangeError,
+  [3]: ReferenceError,
+  [4]: SyntaxError,
+  [5]: TypeError,
+  [6]: URIError
+};
+function createErrorConstructorStringTable() {
+  const result = {};
+  for (let i = 0; i <= 6; i++) result[i] = ERROR_CONSTRUCTOR[i].name;
+  return result;
+}
+const ERROR_CONSTRUCTOR_STRING = /* @__PURE__ */ createErrorConstructorStringTable();
+const MIN_JSON_STRINGIFY_LENGTH = 64;
+const NEEDS_ESCAPE = /["\\\n\r\b\t\f<\u2028\u2029]/;
+const JSON_ESCAPE_DIFFERENCES = /[\x00-\x07\x0b\x0e-\x1f\ud800-\udfff]/;
+const LESS_THAN = /</g;
+const LINE_SEPARATOR = /\u2028/g;
+const PARAGRAPH_SEPARATOR = /\u2029/g;
+function escapeCharCode(code) {
+  switch (code) {
+    case 34:
       return '\\"';
-    case "\\":
+    case 92:
       return "\\\\";
-    case `
-`:
+    case 10:
       return "\\n";
-    case "\r":
+    case 13:
       return "\\r";
-    case "\b":
+    case 8:
       return "\\b";
-    case "	":
+    case 9:
       return "\\t";
-    case "\f":
+    case 12:
       return "\\f";
-    case "<":
+    case 60:
       return "\\x3C";
-    case "\u2028":
+    case 8232:
       return "\\u2028";
-    case "\u2029":
+    case 8233:
       return "\\u2029";
     default:
-      return o;
+      return;
   }
 }
-function y(e) {
-  let r = "", t = 0, n;
-  for (let a = 0, s = e.length; a < s; a++) n = mn(e[a]), n && (r += e.slice(t, a) + n, t = a + 1);
-  return t === 0 ? r = e : r += e.slice(t), r;
-}
-function pn(e) {
-  switch (e) {
-    case "\\\\":
-      return "\\";
-    case '\\"':
-      return '"';
-    case "\\n":
-      return `
-`;
-    case "\\r":
-      return "\r";
-    case "\\b":
-      return "\b";
-    case "\\t":
-      return "	";
-    case "\\f":
-      return "\f";
-    case "\\x3C":
-      return "<";
-    case "\\u2028":
-      return "\u2028";
-    case "\\u2029":
-      return "\u2029";
-    default:
-      return e;
+function serializeString(input) {
+  const str = "" + input;
+  if (!NEEDS_ESCAPE.test(str)) return str;
+  if (str.length >= MIN_JSON_STRINGIFY_LENGTH && !JSON_ESCAPE_DIFFERENCES.test(str)) {
+    let result2 = JSON.stringify(str).slice(1, -1);
+    if (result2.includes("<")) result2 = result2.replace(LESS_THAN, "\\x3C");
+    if (result2.includes("\u2028")) result2 = result2.replace(LINE_SEPARATOR, "\\u2028");
+    if (result2.includes("\u2029")) result2 = result2.replace(PARAGRAPH_SEPARATOR, "\\u2029");
+    return result2;
   }
-}
-function D(e) {
-  return e.replace(/(\\\\|\\"|\\n|\\r|\\b|\\t|\\f|\\u2028|\\u2029|\\x3C)/g, pn);
-}
-var L = "__SEROVAL_REFS__", le = "$R", Ie = `self.${le}`;
-function dn(e) {
-  return e == null ? `${Ie}=${Ie}||[]` : `(${Ie}=${Ie}||{})["${y(e)}"]=[]`;
-}
-var Er = /* @__PURE__ */ new Map(), U = /* @__PURE__ */ new Map();
-function Ir(e) {
-  return Er.has(e);
-}
-function yn(e) {
-  return U.has(e);
-}
-function ft(e) {
-  if (Ir(e)) return Er.get(e);
-  throw new Re(e);
-}
-function St(e) {
-  if (yn(e)) return U.get(e);
-  throw new Pe(e);
-}
-typeof globalThis != "undefined" ? Object.defineProperty(globalThis, L, { value: U, configurable: true, writable: false, enumerable: false }) : typeof window != "undefined" ? Object.defineProperty(window, L, { value: U, configurable: true, writable: false, enumerable: false }) : typeof self != "undefined" ? Object.defineProperty(self, L, { value: U, configurable: true, writable: false, enumerable: false }) : typeof global != "undefined" && Object.defineProperty(global, L, { value: U, configurable: true, writable: false, enumerable: false });
-function xe(e) {
-  return e instanceof EvalError ? 1 : e instanceof RangeError ? 2 : e instanceof ReferenceError ? 3 : e instanceof SyntaxError ? 4 : e instanceof TypeError ? 5 : e instanceof URIError ? 6 : 0;
-}
-function Nn(e) {
-  let r = Ce[xe(e)];
-  return e.name !== r ? { name: e.name } : e.constructor.name !== r ? { name: e.constructor.name } : {};
-}
-function Z(e, r) {
-  let t = Nn(e), n = Object.getOwnPropertyNames(e);
-  for (let a = 0, s = n.length, i; a < s; a++) i = n[a], i !== "name" && i !== "message" && (i === "stack" ? r & 4 && (t = t || {}, t[i] = e[i]) : (t = t || {}, t[i] = e[i]));
-  return t;
-}
-function Te(e) {
-  return Object.isFrozen(e) ? 3 : Object.isSealed(e) ? 2 : Object.isExtensible(e) ? 0 : 1;
-}
-function Oe(e) {
-  switch (e) {
-    case Number.POSITIVE_INFINITY:
-      return ut;
-    case Number.NEGATIVE_INFINITY:
-      return lt;
-  }
-  return e !== e ? ct : Object.is(e, -0) ? it : c(0, o, e, o, o, o, o, o, o, o, o, o);
-}
-function $(e) {
-  return c(1, o, y(e), o, o, o, o, o, o, o, o, o);
-}
-function we(e) {
-  return c(3, o, "" + e, o, o, o, o, o, o, o, o, o);
-}
-function pt(e) {
-  return c(4, e, o, o, o, o, o, o, o, o, o, o);
-}
-function he(e, r) {
-  let t = r.valueOf();
-  return c(5, e, t !== t ? "" : r.toISOString(), o, o, o, o, o, o, o, o, o);
-}
-function ze(e, r) {
-  return c(6, e, o, y(r.source), r.flags, o, o, o, o, o, o, o);
-}
-function dt(e, r) {
-  return c(17, e, ve[r], o, o, o, o, o, o, o, o, o);
-}
-function gt(e, r) {
-  return c(18, e, y(ft(r)), o, o, o, o, o, o, o, o, o);
-}
-function ce(e, r, t) {
-  return c(25, e, t, y(r), o, o, o, o, o, o, o, o);
-}
-function _e(e, r, t) {
-  return c(9, e, o, o, o, o, o, t, o, o, Te(r), o);
-}
-function ke(e, r) {
-  return c(21, e, o, o, o, o, o, o, r, o, o, o);
-}
-function De(e, r, t) {
-  return c(15, e, o, r.constructor.name, o, o, o, o, t, r.byteOffset, o, r.length);
-}
-function Fe(e, r, t) {
-  return c(16, e, o, r.constructor.name, o, o, o, o, t, r.byteOffset, o, r.byteLength);
-}
-function Be(e, r, t) {
-  return c(20, e, o, o, o, o, o, o, t, r.byteOffset, o, r.byteLength);
-}
-function Ve(e, r, t) {
-  return c(13, e, xe(r), o, y(r.message), t, o, o, o, o, o, o);
-}
-function Me(e, r, t) {
-  return c(14, e, xe(r), o, y(r.message), t, o, o, o, o, o, o);
-}
-function Le(e, r) {
-  return c(7, e, o, o, o, o, o, r, o, o, o, o);
-}
-function Ue(e, r) {
-  return c(28, o, o, o, o, o, o, [e, r], o, o, o, o);
-}
-function je(e, r) {
-  return c(30, o, o, o, o, o, o, [e, r], o, o, o, o);
-}
-function Ye(e, r, t) {
-  return c(31, e, o, o, o, o, o, t, r, o, o, o);
-}
-function qe(e, r) {
-  return c(32, e, o, o, o, o, o, o, r, o, o, o);
-}
-function We(e, r) {
-  return c(33, e, o, o, o, o, o, o, r, o, o, o);
-}
-function Ge(e, r) {
-  return c(34, e, o, o, o, o, o, o, r, o, o, o);
-}
-function Ke(e, r, t, n) {
-  return c(35, e, t, o, o, o, o, r, o, o, o, n);
-}
-var bn = { parsing: 1, serialization: 2, deserialization: 3 };
-function vn(e) {
-  return `Seroval Error (step: ${bn[e]})`;
-}
-var Cn = (e, r) => vn(e), fe = class extends Error {
-  constructor(t, n) {
-    super(Cn(t));
-    this.cause = n;
-  }
-}, z = class extends fe {
-  constructor(r) {
-    super("parsing", r);
-  }
-}, He = class extends fe {
-  constructor(r) {
-    super("deserialization", r);
-  }
-};
-function _(e) {
-  return `Seroval Error (specific: ${e})`;
-}
-var x = class extends Error {
-  constructor(t) {
-    super(_(1));
-    this.value = t;
-  }
-}, h = class extends Error {
-  constructor(r) {
-    super(_(2));
-  }
-}, X = class extends Error {
-  constructor(r) {
-    super(_(3));
-  }
-}, V = class extends Error {
-  constructor(r) {
-    super(_(4));
-  }
-}, Re = class extends Error {
-  constructor(t) {
-    super(_(5));
-    this.value = t;
-  }
-}, Pe = class extends Error {
-  constructor(r) {
-    super(_(6));
-  }
-}, Je = class extends Error {
-  constructor(r) {
-    super(_(7));
-  }
-}, O = class extends Error {
-  constructor(r) {
-    super(_(8));
-  }
-}, Q = class extends Error {
-  constructor(r) {
-    super(_(9));
-  }
-};
-var j = class {
-  constructor(r, t) {
-    this.value = r;
-    this.replacement = t;
-  }
-};
-var ee = () => {
-  let e = { p: 0, s: 0, f: 0 };
-  return e.p = new Promise((r, t) => {
-    e.s = r, e.f = t;
-  }), e;
-}, An = (e, r) => {
-  e.s(r), e.p.s = 1, e.p.v = r;
-}, En = (e, r) => {
-  e.f(r), e.p.s = 2, e.p.v = r;
-}, Nt = ee.toString(), bt = An.toString(), vt = En.toString(), Pr = () => {
-  let e = [], r = [], t = true, n = false, a = 0, s = (l, g, S) => {
-    for (S = 0; S < a; S++) r[S] && r[S][g](l);
-  }, i = (l, g, S, d) => {
-    for (g = 0, S = e.length; g < S; g++) d = e[g], !t && g === S - 1 ? l[n ? "return" : "throw"](d) : l.next(d);
-  }, u = (l, g) => (t && (g = a++, r[g] = l), i(l), () => {
-    t && (r[g] = r[a], r[a--] = void 0);
-  });
-  return { __SEROVAL_STREAM__: true, on: (l) => u(l), next: (l) => {
-    t && (e.push(l), s(l, "next"));
-  }, throw: (l) => {
-    t && (e.push(l), s(l, "throw"), t = false, n = false, r.length = 0);
-  }, return: (l) => {
-    t && (e.push(l), s(l, "return"), t = false, n = true, r.length = 0);
-  } };
-}, Ct = Pr.toString(), xr = (e) => (r) => () => {
-  let t = 0, n = { [e]: () => n, next: () => {
-    if (t > r.d) return { done: true, value: void 0 };
-    let a = t++, s = r.v[a];
-    if (a === r.t) throw s;
-    return { done: a === r.d, value: s };
-  } };
-  return n;
-}, At = xr.toString(), Tr = (e, r) => (t) => () => {
-  let n = 0, a = -1, s = false, i = [], u = [], l = (S = 0, d = u.length) => {
-    for (; S < d; S++) u[S].s({ done: true, value: void 0 });
-  };
-  t.on({ next: (S) => {
-    let d = u.shift();
-    d && d.s({ done: false, value: S }), i.push(S);
-  }, throw: (S) => {
-    let d = u.shift();
-    d && d.f(S), l(), a = i.length, s = true, i.push(S);
-  }, return: (S) => {
-    let d = u.shift();
-    d && d.s({ done: true, value: S }), l(), a = i.length, i.push(S);
-  } });
-  let g = { [e]: () => g, next: () => {
-    if (a === -1) {
-      let G = n++;
-      if (G >= i.length) {
-        let rt = r();
-        return u.push(rt), rt.p;
-      }
-      return { done: false, value: i[G] };
+  let result = "";
+  let lastPos = 0;
+  let replacement;
+  for (let i = 0, len = str.length; i < len; i++) {
+    replacement = escapeCharCode(str.charCodeAt(i));
+    if (replacement) {
+      result += str.slice(lastPos, i) + replacement;
+      lastPos = i + 1;
     }
-    if (n > a) return { done: true, value: void 0 };
-    let S = n++, d = i[S];
-    if (S !== a) return { done: false, value: d };
-    if (s) throw d;
-    return { done: true, value: d };
-  } };
-  return g;
-}, Et = Tr.toString(), Or = (e) => {
-  let r = atob(e), t = r.length, n = new Uint8Array(t);
-  for (let a = 0; a < t; a++) n[a] = r.charCodeAt(a);
-  return n.buffer;
-}, It = Or.toString();
-function Ze(e) {
-  return "__SEROVAL_SEQUENCE__" in e;
+  }
+  return result + str.slice(lastPos);
 }
-function wr(e, r, t) {
-  return { __SEROVAL_SEQUENCE__: true, v: e, t: r, d: t };
+const JSON_COMPATIBLE = /^(?:[^"\\\x00-\x1f]|\\["\\nrbtf])*$/;
+const ESCAPE_SEQUENCE = /(\\\\|\\"|\\n|\\r|\\b|\\t|\\f|\\u2028|\\u2029|\\x3C)/g;
+function deserializeString(str) {
+  if (typeof str !== "string") return str.replace(ESCAPE_SEQUENCE, deserializeString);
+  let index = str.indexOf("\\");
+  if (index === -1) return str;
+  if (JSON_COMPATIBLE.test(str)) return JSON.parse('"' + str + '"');
+  let result = "";
+  let lastPos = 0;
+  const last = str.length - 1;
+  while (index !== -1 && index < last) {
+    let replacement;
+    let length = 2;
+    switch (str.charCodeAt(index + 1)) {
+      case 92:
+        replacement = "\\";
+        break;
+      case 34:
+        replacement = '"';
+        break;
+      case 110:
+        replacement = "\n";
+        break;
+      case 114:
+        replacement = "\r";
+        break;
+      case 98:
+        replacement = "\b";
+        break;
+      case 116:
+        replacement = "	";
+        break;
+      case 102:
+        replacement = "\f";
+        break;
+      case 120:
+        if (str.startsWith("3C", index + 2)) {
+          replacement = "<";
+          length = 4;
+        }
+        break;
+      case 117:
+        if (str.startsWith("2028", index + 2)) {
+          replacement = "\u2028";
+          length = 6;
+        } else if (str.startsWith("2029", index + 2)) {
+          replacement = "\u2029";
+          length = 6;
+        }
+    }
+    if (replacement) {
+      result += str.slice(lastPos, index) + replacement;
+      lastPos = index + length;
+      index = str.indexOf("\\", lastPos);
+    } else index = str.indexOf("\\", index + 1);
+  }
+  return result + str.slice(lastPos);
 }
-function $e(e) {
-  let r = [], t = -1, n = -1, a = e[C]();
+const STEP_ERROR_CODES = {
+  parsing: 1,
+  serialization: 2,
+  deserialization: 3
+};
+function getErrorMessageProd(type) {
+  return `Seroval Error (step: ${STEP_ERROR_CODES[type]})`;
+}
+var SerovalError = class extends Error {
+  constructor(type, cause) {
+    super(getErrorMessageProd(type));
+    this.cause = cause;
+  }
+};
+var SerovalParserError = class extends SerovalError {
+  constructor(cause) {
+    super("parsing", cause);
+  }
+};
+var SerovalSerializationError = class extends SerovalError {
+  constructor(cause) {
+    super("serialization", cause);
+  }
+};
+var SerovalDeserializationError = class extends SerovalError {
+  constructor(cause) {
+    super("deserialization", cause);
+  }
+};
+function getSpecificErrorMessage(code) {
+  return `Seroval Error (specific: ${code})`;
+}
+var SerovalUnsupportedTypeError = class extends Error {
+  constructor(value) {
+    super(getSpecificErrorMessage(1));
+    this.value = value;
+  }
+};
+var SerovalUnsupportedNodeError = class extends Error {
+  constructor(node) {
+    super(getSpecificErrorMessage(2));
+  }
+};
+var SerovalMissingPluginError = class extends Error {
+  constructor(tag) {
+    super(getSpecificErrorMessage(3));
+  }
+};
+var SerovalPluginValidationError = class extends Error {
+  constructor(tag, field) {
+    super(getSpecificErrorMessage(13));
+    this.tag = tag;
+    this.field = field;
+  }
+};
+var SerovalMissingInstanceError = class extends Error {
+  constructor(tag) {
+    super(getSpecificErrorMessage(4));
+  }
+};
+var SerovalMissingReferenceForIdError = class extends Error {
+  constructor(id) {
+    super(getSpecificErrorMessage(6));
+  }
+};
+var SerovalUnknownTypedArrayError = class extends Error {
+  constructor(name) {
+    super(getSpecificErrorMessage(7));
+  }
+};
+var SerovalMalformedNodeError = class extends Error {
+  constructor(node) {
+    super(getSpecificErrorMessage(8));
+  }
+};
+var SerovalConflictedNodeIdError = class extends Error {
+  constructor(node) {
+    super(getSpecificErrorMessage(9));
+  }
+};
+var SerovalDepthLimitError = class extends Error {
+  constructor(limit) {
+    super(getSpecificErrorMessage(10));
+  }
+};
+const REFERENCES_KEY = "__SEROVAL_REFS__";
+const GLOBAL_CONTEXT_R = `self.$R`;
+function getCrossReferenceHeader(id) {
+  return `(${GLOBAL_CONTEXT_R}=${GLOBAL_CONTEXT_R}||{})["${serializeString(id)}"]=[]`;
+}
+const REFERENCE = /* @__PURE__ */ new Map();
+const INV_REFERENCE = /* @__PURE__ */ new Map();
+function hasReference(id) {
+  return INV_REFERENCE.has(id);
+}
+function getReferenceID(value) {
+  return REFERENCE.get(value);
+}
+function getReference(id) {
+  if (hasReference(id)) return INV_REFERENCE.get(id);
+  throw new SerovalMissingReferenceForIdError(id);
+}
+var Sequence = class {
+  constructor(values, throwAt, doneAt) {
+    this.v = values;
+    this.t = throwAt;
+    this.d = doneAt;
+  }
+};
+function isSequence(value) {
+  return value instanceof Sequence;
+}
+function createSequence(values, throwAt, doneAt) {
+  return new Sequence(values, throwAt, doneAt);
+}
+function createSequenceFromIterable(source) {
+  const values = [];
+  let throwsAt = -1;
+  let doneAt = -1;
+  const iterator = source[SYM_ITERATOR]();
   for (; ; ) try {
-    let s = a.next();
-    if (r.push(s.value), s.done) {
-      n = r.length - 1;
+    const value = iterator.next();
+    values.push(value.value);
+    if (value.done) {
+      doneAt = values.length - 1;
       break;
     }
-  } catch (s) {
-    t = r.length, r.push(s);
+  } catch (error) {
+    throwsAt = values.length;
+    doneAt = throwsAt;
+    values.push(error);
+    break;
   }
-  return wr(r, t, n);
+  return createSequence(values, throwsAt, doneAt);
 }
-var In = xr(C);
-function Rt(e) {
-  return In(e);
+const createIterator = /* @__PURE__ */ ITERATOR_CONSTRUCTOR(SYM_ITERATOR);
+function sequenceToIterator(sequence) {
+  return createIterator(sequence);
 }
-var Pt = {}, xt = {};
-var Tt = { 0: {}, 1: {}, 2: {}, 3: {}, 4: {}, 5: {} }, Ot = { 0: "[]", 1: Nt, 2: bt, 3: vt, 4: Ct, 5: It };
-function Xe(e) {
-  return "__SEROVAL_STREAM__" in e;
+const BRAND = /* @__PURE__ */ Symbol("LiveStream");
+function isLiveStream(value) {
+  return value != null && value[BRAND] === true;
 }
-function re() {
-  return Pr();
-}
-function Qe(e) {
-  let r = re(), t = e[v]();
-  async function n() {
-    try {
-      let a = await t.next();
-      a.done ? r.return(a.value) : (r.next(a.value), await n());
-    } catch (a) {
-      r.throw(a);
+var Stream = class {
+  constructor(live) {
+    this.buffer = [];
+    this.listeners = [];
+    this.alive = true;
+    this.success = false;
+    this.count = 0;
+    this.live = live;
+  }
+  flush(value, mode) {
+    this.live > 1 || this.buffer.push(value);
+    for (let x = 0; x < this.count; x++) this.listeners[x]?.[mode](value);
+  }
+  replay(listener) {
+    for (let x = 0, z = this.buffer.length; x < z; x++) {
+      const current = this.buffer[x];
+      if (!this.alive && x === z - 1) listener[this.success ? "return" : "throw"](current);
+      else listener.next(current);
     }
   }
-  return n().catch(() => {
-  }), r;
-}
-var Rn = Tr(v, ee);
-function wt(e) {
-  return Rn(e);
-}
-async function hr(e) {
-  try {
-    return [1, await e];
-  } catch (r) {
-    return [0, r];
+  on(listener) {
+    if (this.live > 1) throw new Error("Stream consumed");
+    let subscribed = this.alive;
+    let temp = 0;
+    if (subscribed) {
+      for (; temp < this.count; temp++) if (!this.listeners[temp]) break;
+      if (temp === this.count) this.count++;
+      this.listeners[temp] = listener;
+    }
+    this.replay(listener);
+    if (this.live) {
+      this.live = 2;
+      this.buffer.length = 0;
+    }
+    return () => {
+      if (this.alive && subscribed) {
+        subscribed = false;
+        this.listeners[temp] = void 0;
+        while (this.count > 0 && !this.listeners[this.count - 1]) this.count--;
+        this.listeners.length = this.count;
+      }
+    };
   }
-}
-function me(e, r) {
-  return { plugins: r.plugins, mode: e, marked: /* @__PURE__ */ new Set(), features: 63 ^ (r.disabledFeatures || 0), refs: r.refs || /* @__PURE__ */ new Map(), depthLimit: r.depthLimit || 1e3 };
-}
-function pe(e, r) {
-  e.marked.add(r);
-}
-function zr(e, r) {
-  let t = e.refs.size;
-  return e.refs.set(r, t), t;
-}
-function er(e, r) {
-  let t = e.refs.get(r);
-  return t != null ? (pe(e, t), { type: 1, value: pt(t) }) : { type: 0, value: zr(e, r) };
-}
-function Y(e, r) {
-  let t = er(e, r);
-  return t.type === 1 ? t : Ir(r) ? { type: 2, value: gt(t.value, r) } : t;
-}
-function I(e, r) {
-  let t = Y(e, r);
-  if (t.type !== 0) return t.value;
-  if (r in ve) return dt(t.value, r);
-  throw new x(r);
-}
-function k(e, r) {
-  let t = er(e, Tt[r]);
-  return t.type === 1 ? t.value : c(26, t.value, r, o, o, o, o, o, o, o, o, o);
-}
-function rr(e) {
-  let r = er(e, Pt);
-  return r.type === 1 ? r.value : c(27, r.value, o, o, o, o, o, o, I(e, C), o, o, o);
-}
-function tr(e) {
-  let r = er(e, xt);
-  return r.type === 1 ? r.value : c(29, r.value, o, o, o, o, o, [k(e, 1), I(e, v)], o, o, o, o);
-}
-function nr(e, r, t, n) {
-  return c(t ? 11 : 10, e, o, o, o, n, o, o, o, o, Te(r), o);
-}
-function or(e, r, t, n) {
-  return c(8, r, o, o, o, o, { k: t, v: n }, o, k(e, 0), o, o, o);
-}
-function zt(e, r, t) {
-  return c(22, r, t, o, o, o, o, o, k(e, 1), o, o, o);
-}
-function ar(e, r, t) {
-  let n = new Uint8Array(t), a = "";
-  for (let s = 0, i = n.length; s < i; s++) a += String.fromCharCode(n[s]);
-  return c(19, r, y(btoa(a)), o, o, o, o, o, k(e, 5), o, o, o);
-}
-function te(e, r) {
-  return { base: me(e, r), child: void 0 };
-}
-var kr = class {
-  constructor(r, t) {
-    this._p = r;
-    this.depth = t;
+  /**
+  * Returns the events of a stream that has ended, without subscribing, so a
+  * live receiver is not consumed. The last value is the `return` or `throw`
+  * value. Returns `undefined` while the stream is open, or when a live
+  * receiver was already consumed and has no events left.
+  * @internal
+  */
+  endedEvents() {
+    if (this.alive || this.live > 1) return void 0;
+    return {
+      values: this.buffer.slice(),
+      success: this.success
+    };
   }
-  parse(r) {
-    return N(this._p, this.depth, r);
+  next(value) {
+    if (this.alive) this.flush(value, "next");
+  }
+  throw(value) {
+    if (this.alive) {
+      this.flush(value, "throw");
+      this.alive = false;
+      this.success = false;
+      this.listeners.length = 0;
+    }
+  }
+  return(value) {
+    if (this.alive) {
+      this.flush(value, "return");
+      this.alive = false;
+      this.success = true;
+      this.listeners.length = 0;
+    }
   }
 };
-async function xn(e, r, t) {
-  let n = [];
-  for (let a = 0, s = t.length; a < s; a++) a in t ? n[a] = await N(e, r, t[a]) : n[a] = 0;
-  return n;
+function isStream(value) {
+  return value instanceof Stream || isLiveStream(value);
 }
-async function Tn(e, r, t, n) {
-  return _e(t, n, await xn(e, r, n));
+function createStream() {
+  return new Stream();
 }
-async function Dr(e, r, t) {
-  let n = Object.entries(t), a = [], s = [];
-  for (let i = 0, u = n.length; i < u; i++) a.push(y(n[i][0])), s.push(await N(e, r, n[i][1]));
-  return C in t && (a.push(I(e.base, C)), s.push(Ue(rr(e.base), await N(e, r, $e(t))))), v in t && (a.push(I(e.base, v)), s.push(je(tr(e.base), await N(e, r, Qe(t))))), P in t && (a.push(I(e.base, P)), s.push($(t[P]))), R in t && (a.push(I(e.base, R)), s.push(t[R] ? H : J)), { k: a, v: s };
+const createAsyncIterable = /* @__PURE__ */ ASYNC_ITERATOR_CONSTRUCTOR(SYM_ASYNC_ITERATOR, PROMISE_CONSTRUCTOR);
+function streamToAsyncIterable(stream) {
+  return createAsyncIterable(stream);
 }
-async function _r(e, r, t, n, a) {
-  return nr(t, n, a, await Dr(e, r, n));
+function createPlugin(plugin) {
+  return plugin;
 }
-async function On(e, r, t, n) {
-  return ke(t, await N(e, r, n.valueOf()));
-}
-async function wn(e, r, t, n) {
-  return De(t, n, await N(e, r, n.buffer));
-}
-async function hn(e, r, t, n) {
-  return Fe(t, n, await N(e, r, n.buffer));
-}
-async function zn(e, r, t, n) {
-  return Be(t, n, await N(e, r, n.buffer));
-}
-async function _t(e, r, t, n) {
-  let a = Z(n, e.base.features);
-  return Ve(t, n, a ? await Dr(e, r, a) : o);
-}
-async function _n(e, r, t, n) {
-  let a = Z(n, e.base.features);
-  return Me(t, n, a ? await Dr(e, r, a) : o);
-}
-async function kn(e, r, t, n) {
-  let a = [], s = [];
-  for (let [i, u] of n.entries()) a.push(await N(e, r, i)), s.push(await N(e, r, u));
-  return or(e.base, t, a, s);
-}
-async function Dn(e, r, t, n) {
-  let a = [];
-  for (let s of n.keys()) a.push(await N(e, r, s));
-  return Le(t, a);
-}
-async function kt(e, r, t, n) {
-  let a = e.base.plugins;
-  if (a) for (let s = 0, i = a.length; s < i; s++) {
-    let u = a[s];
-    if (u.parse.async && u.test(n)) return ce(t, u.tag, await u.parse.async(n, new kr(e, r), { id: t }));
-  }
-  return o;
-}
-async function Fn(e, r, t, n) {
-  let [a, s] = await hr(n);
-  return c(12, t, a, o, o, o, o, o, await N(e, r, s), o, o, o);
-}
-function Bn(e, r, t, n, a) {
-  let s = [], i = t.on({ next: (u) => {
-    pe(this.base, r), N(this, e, u).then((l) => {
-      s.push(qe(r, l));
-    }, (l) => {
-      a(l), i();
-    });
-  }, throw: (u) => {
-    pe(this.base, r), N(this, e, u).then((l) => {
-      s.push(We(r, l)), n(s), i();
-    }, (l) => {
-      a(l), i();
-    });
-  }, return: (u) => {
-    pe(this.base, r), N(this, e, u).then((l) => {
-      s.push(Ge(r, l)), n(s), i();
-    }, (l) => {
-      a(l), i();
-    });
-  } });
-}
-async function Vn(e, r, t, n) {
-  return Ye(t, k(e.base, 4), await new Promise(Bn.bind(e, r, t, n)));
-}
-async function Mn(e, r, t, n) {
-  let a = [];
-  for (let s = 0, i = n.v.length; s < i; s++) a[s] = await N(e, r, n.v[s]);
-  return Ke(t, a, n.t, n.d);
-}
-async function Ln(e, r, t, n) {
-  if (Array.isArray(n)) return Tn(e, r, t, n);
-  if (Xe(n)) return Vn(e, r, t, n);
-  if (Ze(n)) return Mn(e, r, t, n);
-  let a = n.constructor;
-  if (a === j) return N(e, r, n.replacement);
-  let s = await kt(e, r, t, n);
-  if (s) return s;
-  switch (a) {
-    case Object:
-      return _r(e, r, t, n, false);
-    case o:
-      return _r(e, r, t, n, true);
-    case Date:
-      return he(t, n);
-    case Error:
-    case EvalError:
-    case RangeError:
-    case ReferenceError:
-    case SyntaxError:
-    case TypeError:
-    case URIError:
-      return _t(e, r, t, n);
-    case Number:
-    case Boolean:
-    case String:
-    case BigInt:
-      return On(e, r, t, n);
-    case ArrayBuffer:
-      return ar(e.base, t, n);
-    case Int8Array:
-    case Int16Array:
-    case Int32Array:
-    case Uint8Array:
-    case Uint16Array:
-    case Uint32Array:
-    case Uint8ClampedArray:
-    case Float32Array:
-    case Float64Array:
-      return wn(e, r, t, n);
-    case DataView:
-      return zn(e, r, t, n);
-    case Map:
-      return kn(e, r, t, n);
-    case Set:
-      return Dn(e, r, t, n);
-  }
-  if (a === Promise || n instanceof Promise) return Fn(e, r, t, n);
-  let i = e.base.features;
-  if (i & 32 && a === RegExp) return ze(t, n);
-  if (i & 16) switch (a) {
-    case BigInt64Array:
-    case BigUint64Array:
-      return hn(e, r, t, n);
-  }
-  if (i & 1 && typeof AggregateError != "undefined" && (a === AggregateError || n instanceof AggregateError)) return _n(e, r, t, n);
-  if (n instanceof Error) return _t(e, r, t, n);
-  if (C in n || v in n) return _r(e, r, t, n, !!a);
-  throw new x(n);
-}
-async function Un(e, r, t) {
-  let n = Y(e.base, t);
-  if (n.type !== 0) return n.value;
-  let a = await kt(e, r, n.value, t);
-  if (a) return a;
-  throw new x(t);
-}
-async function N(e, r, t) {
-  switch (typeof t) {
-    case "boolean":
-      return t ? H : J;
-    case "undefined":
-      return Ae;
-    case "string":
-      return $(t);
-    case "number":
-      return Oe(t);
-    case "bigint":
-      return we(t);
-    case "object": {
-      if (t) {
-        let n = Y(e.base, t);
-        return n.type === 0 ? await Ln(e, r + 1, n.value, t) : n.value;
-      }
-      return Ee;
+function dedupePlugins(deduped, plugins) {
+  for (let i = 0, len = plugins.length; i < len; i++) {
+    const current = plugins[i];
+    if (!deduped.has(current)) {
+      deduped.add(current);
+      if (current.extends) dedupePlugins(deduped, current.extends);
     }
-    case "symbol":
-      return I(e.base, t);
-    case "function":
-      return Un(e, r, t);
-    default:
-      throw new x(t);
   }
 }
-async function ne(e, r) {
-  try {
-    return await N(e, 0, r);
-  } catch (t) {
-    throw t instanceof z ? t : new z(t);
+const RESOLVED_PLUGINS = /* @__PURE__ */ new WeakMap();
+function matchResolved(resolved, plugins, added) {
+  for (let i = 0, len = plugins.length; i < len; i++) {
+    const current = plugins[i];
+    if (current === resolved[added]) {
+      added++;
+      if (current.extends) {
+        added = matchResolved(resolved, current.extends, added);
+        if (added === -1) return -1;
+      }
+    } else {
+      const index = resolved.indexOf(current);
+      if (index === -1 || index >= added) return -1;
+    }
+  }
+  return added;
+}
+function resolvePlugins(plugins) {
+  if (plugins) {
+    const cached = RESOLVED_PLUGINS.get(plugins);
+    if (cached && matchResolved(cached, plugins, 0) === cached.length) return cached;
+    const deduped = /* @__PURE__ */ new Set();
+    dedupePlugins(deduped, plugins);
+    const resolved = [...deduped];
+    RESOLVED_PLUGINS.set(plugins, resolved);
+    return resolved;
   }
 }
-var oe = ((t) => (t[t.Vanilla = 1] = "Vanilla", t[t.Cross = 2] = "Cross", t))(oe || {});
-function ai(e) {
-  return e;
-}
-function Dt(e, r) {
-  for (let t = 0, n = r.length; t < n; t++) {
-    let a = r[t];
-    e.has(a) || (e.add(a), a.extends && Dt(e, a.extends));
+function getPlainObjectPlugins(plugins) {
+  if (plugins) {
+    for (let i = 0, len = plugins.length; i < len; i++) if (plugins[i].skipPlainObjects) {
+      const result = plugins.filter((plugin) => !plugin.skipPlainObjects);
+      return result.length ? result : void 0;
+    }
   }
+  return plugins;
 }
-function A(e) {
-  if (e) {
-    let r = /* @__PURE__ */ new Set();
-    return Dt(r, e), [...r];
+var OpaqueReference = class {
+  constructor(value, replacement) {
+    this.value = value;
+    this.replacement = replacement;
   }
+};
+function encodeArrayBuffer$1(current) {
+  const bytes = new Uint8Array(current);
+  if (typeof bytes.toBase64 === "function") return bytes.toBase64();
+  let result = "";
+  for (let i = 0, len = bytes.length; i < len; i++) result += String.fromCharCode(bytes[i]);
+  return btoa(result);
 }
-function Ft(e) {
-  switch (e) {
+const MIN_NATIVE_BASE64_LENGTH = 512;
+function encodeArrayBuffer(current) {
+  if (typeof Buffer !== "undefined") return Buffer.from(current).toString("base64");
+  return encodeArrayBuffer$1(current);
+}
+function decodeArrayBuffer(source) {
+  if (source.length < MIN_NATIVE_BASE64_LENGTH || typeof Buffer === "undefined") return ARRAY_BUFFER_CONSTRUCTOR(source);
+  const decoded = atob(source);
+  const buffer = new ArrayBuffer(decoded.length);
+  Buffer.from(buffer).write(decoded, "latin1");
+  return buffer;
+}
+function getTypedArrayConstructor(name) {
+  switch (name) {
     case "Int8Array":
       return Int8Array;
     case "Int16Array":
@@ -665,67 +728,40 @@ function Ft(e) {
     case "BigUint64Array":
       return BigUint64Array;
     default:
-      throw new Je(e);
+      throw new SerovalUnknownTypedArrayError(name);
   }
 }
-var jn = 1e6, Yn = 1e4, qn = 2e4;
-function Vt(e, r) {
-  switch (r) {
-    case 3:
-      return Object.freeze(e);
-    case 1:
-      return Object.preventExtensions(e);
-    case 2:
-      return Object.seal(e);
-    default:
-      return e;
-  }
+let typedArrayNameGetter;
+function getTypedArrayName(value) {
+  if (!typedArrayNameGetter) typedArrayNameGetter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Int8Array.prototype), Symbol.toStringTag).get;
+  return typedArrayNameGetter.call(value);
 }
-var Wn = 1e3;
-function Mt(e, r) {
-  var n;
-  let t = r.refs || /* @__PURE__ */ new Map();
-  return "types" in t || Object.assign(t, { types: /* @__PURE__ */ new Map() }), { mode: e, plugins: r.plugins, refs: t, features: (n = r.features) != null ? n : 63 ^ (r.disabledFeatures || 0), depthLimit: r.depthLimit || Wn };
+let typedArrayGetters;
+let dataViewGetters;
+function getAccessor(proto, key) {
+  return Object.getOwnPropertyDescriptor(proto, key).get;
 }
-function Lt(e) {
-  return { mode: 1, base: Mt(1, e), child: o, state: { marked: new Set(e.markedRefs) } };
+function getViewGetters(proto, lengthKey) {
+  return {
+    buffer: getAccessor(proto, "buffer"),
+    byteOffset: getAccessor(proto, "byteOffset"),
+    byteLength: getAccessor(proto, "byteLength"),
+    length: getAccessor(proto, lengthKey)
+  };
 }
-var Fr = class {
-  constructor(r, t) {
-    this._p = r;
-    this.depth = t;
-  }
-  deserialize(r) {
-    return p(this._p, this.depth, r);
-  }
-};
-function jt(e, r) {
-  if (r < 0 || !Number.isFinite(r) || !Number.isInteger(r)) throw new O({ t: 4, i: r });
-  if (e.refs.has(r)) throw new Error("Conflicted ref id: " + r);
+function readArrayBufferView(value, isDataView) {
+  let getters;
+  if (isDataView) getters = dataViewGetters ?? (dataViewGetters = getViewGetters(DataView.prototype, "byteLength"));
+  else getters = typedArrayGetters ?? (typedArrayGetters = getViewGetters(Object.getPrototypeOf(Int8Array.prototype), "length"));
+  return {
+    buffer: getters.buffer.call(value),
+    byteOffset: getters.byteOffset.call(value),
+    byteLength: getters.byteLength.call(value),
+    length: getters.length.call(value)
+  };
 }
-function Gn(e, r, t) {
-  return jt(e.base, r), e.state.marked.has(r) && e.base.refs.set(r, t), t;
-}
-function Kn(e, r, t) {
-  return jt(e.base, r), e.base.refs.set(r, t), t;
-}
-function b(e, r, t) {
-  return e.mode === 1 ? Gn(e, r, t) : Kn(e, r, t);
-}
-function Br(e, r, t) {
-  if (Object.hasOwn(r, t)) return r[t];
-  throw new O(e);
-}
-function Hn(e, r) {
-  return b(e, r.i, St(D(r.s)));
-}
-function Jn(e, r, t) {
-  let n = t.a, a = n.length, s = b(e, t.i, new Array(a));
-  for (let i = 0, u; i < a; i++) u = n[i], u && (s[i] = p(e, r, u));
-  return Vt(s, t.o), s;
-}
-function Zn(e) {
-  switch (e) {
+function isValidKey(key) {
+  switch (key) {
     case "constructor":
     case "__proto__":
     case "prototype":
@@ -738,878 +774,685 @@ function Zn(e) {
       return true;
   }
 }
-function $n(e) {
-  switch (e) {
-    case v:
-    case R:
-    case P:
-    case C:
+function isValidSymbol(symbol) {
+  switch (symbol) {
+    case SYM_ASYNC_ITERATOR:
+    case SYM_IS_CONCAT_SPREADABLE:
+    case SYM_TO_STRING_TAG:
+    case SYM_ITERATOR:
       return true;
     default:
       return false;
   }
 }
-function Bt(e, r, t) {
-  Zn(r) ? e[r] = t : Object.defineProperty(e, r, { value: t, configurable: true, enumerable: true, writable: true });
+const DEFAULT_MAX_BASE64_LENGTH = 1e6;
+const MAX_BIGINT_LENGTH = 1e4;
+const MAX_REGEXP_SOURCE_LENGTH = 2e4;
+function applyObjectFlag(obj, flag) {
+  switch (flag) {
+    case 3:
+      return Object.freeze(obj);
+    case 1:
+      return Object.preventExtensions(obj);
+    case 2:
+      return Object.seal(obj);
+    default:
+      return obj;
+  }
 }
-function Xn(e, r, t, n, a) {
-  if (typeof n == "string") Bt(t, D(n), p(e, r, a));
+const DEFAULT_DEPTH_LIMIT = 1e3;
+const MAX_REGEXP_PROPERTY_ESCAPES = 32;
+const REGEXP_PROPERTY_ESCAPE = /\\[pP]\{/g;
+function createBaseDeserializerContext(options) {
+  const maxBase64Length = options.maxBase64Length ?? DEFAULT_MAX_BASE64_LENGTH;
+  if (!Number.isSafeInteger(maxBase64Length) || maxBase64Length < 0) throw new RangeError("maxBase64Length must be a non-negative safe integer");
+  const refs = options.refs ?? /* @__PURE__ */ new Map();
+  if (!("types" in refs)) Object.assign(refs, { types: /* @__PURE__ */ new Map() });
+  return {
+    plugins: options.plugins,
+    refs,
+    features: options.features ?? 127 ^ (options.disabledFeatures ?? 0),
+    depthLimit: options.depthLimit || DEFAULT_DEPTH_LIMIT,
+    maxBase64Length,
+    regexpPropertyEscapes: MAX_REGEXP_PROPERTY_ESCAPES
+  };
+}
+function createVanillaDeserializerContext(options) {
+  return {
+    base: createBaseDeserializerContext(options),
+    marked: new Set(options.markedRefs)
+  };
+}
+function guardIndexedValue(ctx, id) {
+  const node = {
+    t: 4,
+    i: id
+  };
+  if (id < 0 || !Number.isInteger(id)) throw new SerovalMalformedNodeError(node);
+  if (ctx.refs.has(id)) throw new SerovalConflictedNodeIdError(node);
+}
+function isThennable(value) {
+  return !!value && (typeof value === "object" || typeof value === "function") && "then" in value && typeof value.then === "function";
+}
+const ignoreRejection$1 = () => {
+};
+function assignIndexedValue$1(ctx, id, value) {
+  guardIndexedValue(ctx.base, id);
+  if (value instanceof Promise) value.catch(ignoreRejection$1);
+  const marked = ctx.marked;
+  if (!marked || marked.has(id)) ctx.base.refs.set(id, value);
+  return value;
+}
+function deserializeKnownValue(node, record, key) {
+  if (Object.hasOwn(record, key)) return record[key];
+  throw new SerovalMalformedNodeError(node);
+}
+function deserializeReference(ctx, node) {
+  return assignIndexedValue$1(ctx, node.i, getReference(deserializeString(node.s)));
+}
+function validateNodeList(node, list) {
+  if (!Array.isArray(list)) throw new SerovalMalformedNodeError(node);
+}
+function deserializeArray(ctx, depth, node) {
+  const items = node.a;
+  validateNodeList(node, items);
+  const len = items.length;
+  const result = assignIndexedValue$1(ctx, node.i, new Array(len));
+  for (let i = 0, item; i < len; i++) {
+    item = items[i];
+    if (item) result[i] = deserialize$1(ctx, depth, item);
+  }
+  applyObjectFlag(result, node.o);
+  return result;
+}
+function assignStringProperty(object, key, value) {
+  if (isValidKey(key)) object[key] = value;
+  else Object.defineProperty(object, key, {
+    value,
+    configurable: true,
+    enumerable: true,
+    writable: true
+  });
+}
+function assignProperty(ctx, depth, object, key, value) {
+  if (typeof key === "string") assignStringProperty(object, deserializeString(key), deserialize$1(ctx, depth, value));
   else {
-    let s = p(e, r, n);
-    switch (typeof s) {
+    const actual = deserialize$1(ctx, depth, key);
+    switch (typeof actual) {
       case "string":
-        Bt(t, s, p(e, r, a));
+        assignStringProperty(object, actual, deserialize$1(ctx, depth, value));
         break;
       case "symbol":
-        $n(s) && (t[s] = p(e, r, a));
+        if (isValidSymbol(actual)) object[actual] = deserialize$1(ctx, depth, value);
         break;
       default:
-        throw new O(n);
+        throw new SerovalMalformedNodeError(key);
     }
   }
 }
-function Yt(e, r, t) {
-  e.base.refs.types.set(r, t);
+function assignNodeType(ctx, id, type) {
+  ctx.base.refs.types.set(id, type);
 }
-function de(e, r, t, n) {
-  if (e.base.refs.types.get(t) !== n) throw new O(r);
+function validateNodeType(ctx, node, id, type) {
+  if (ctx.base.refs.types.get(id) !== type) throw new SerovalMalformedNodeError(node);
 }
-function qt(e, r, t, n) {
-  let a = t.k;
-  if (a.length > 0) for (let i = 0, u = t.v, l = a.length; i < l; i++) Xn(e, r, n, a[i], u[i]);
-  return n;
+function deserializeProperties(ctx, depth, node, result) {
+  const keys = node.k;
+  validateNodeList(node, keys);
+  validateNodeList(node, node.v);
+  const len = keys.length;
+  if (len > 0) for (let i = 0, vals = node.v; i < len; i++) assignProperty(ctx, depth, result, keys[i], vals[i]);
+  return result;
 }
-function Qn(e, r, t) {
-  let n = b(e, t.i, t.t === 10 ? {} : /* @__PURE__ */ Object.create(null));
-  return qt(e, r, t.p, n), Vt(n, t.o), n;
+function deserializeObject(ctx, depth, node) {
+  const result = assignIndexedValue$1(ctx, node.i, node.t === 10 ? {} : /* @__PURE__ */ Object.create(null));
+  deserializeProperties(ctx, depth, node.p, result);
+  applyObjectFlag(result, node.o);
+  return result;
 }
-function eo(e, r) {
-  return b(e, r.i, new Date(r.s));
+function deserializeDate(ctx, node) {
+  return assignIndexedValue$1(ctx, node.i, new Date(node.s));
 }
-function ro(e, r) {
-  if (e.base.features & 32) {
-    let t = D(r.c);
-    if (t.length > qn) throw new O(r);
-    return b(e, r.i, new RegExp(t, r.m));
-  }
-  throw new h(r);
+function deserializeTemporal(ctx, node) {
+  if (!(ctx.base.features & 64)) throw new SerovalUnsupportedNodeError(node);
+  const construct = Temporal[deserializeKnownValue(node, TEMPORAL_TYPE_NAME, node.c)];
+  return assignIndexedValue$1(ctx, node.i, construct.from(node.s));
 }
-function to(e, r, t) {
-  let n = b(e, t.i, /* @__PURE__ */ new Set());
-  for (let a = 0, s = t.a, i = s.length; a < i; a++) n.add(p(e, r, s[a]));
-  return n;
-}
-function no(e, r, t) {
-  let n = b(e, t.i, /* @__PURE__ */ new Map());
-  for (let a = 0, s = t.e.k, i = t.e.v, u = s.length; a < u; a++) n.set(p(e, r, s[a]), p(e, r, i[a]));
-  return n;
-}
-function oo(e, r) {
-  if (r.s.length > jn) throw new O(r);
-  return b(e, r.i, Or(D(r.s)));
-}
-function ao(e, r, t) {
-  var u;
-  let n = Ft(t.c), a = p(e, r, t.f), s = (u = t.b) != null ? u : 0;
-  if (s < 0 || s > a.byteLength) throw new O(t);
-  return b(e, t.i, new n(a, s, t.l));
-}
-function so(e, r, t) {
-  var i;
-  let n = p(e, r, t.f), a = (i = t.b) != null ? i : 0;
-  if (a < 0 || a > n.byteLength) throw new O(t);
-  return b(e, t.i, new DataView(n, a, t.l));
-}
-function Wt(e, r, t, n) {
-  if (t.p) {
-    let a = qt(e, r, t.p, {});
-    Object.defineProperties(n, Object.getOwnPropertyDescriptors(a));
-  }
-  return n;
-}
-function io(e, r, t) {
-  let n = b(e, t.i, new AggregateError([], D(t.m)));
-  return Wt(e, r, t, n);
-}
-function uo(e, r, t) {
-  let n = Br(t, st, t.s), a = b(e, t.i, new n(D(t.m)));
-  return Wt(e, r, t, a);
-}
-function lo(e, r, t) {
-  let n = ee(), a = b(e, t.i, n.p), s = p(e, r, t.f);
-  return t.s ? n.s(s) : n.f(s), a;
-}
-function co(e, r, t) {
-  return b(e, t.i, Object(p(e, r, t.f)));
-}
-function fo(e, r, t) {
-  let n = e.base.plugins;
-  if (n) {
-    let a = D(t.c);
-    for (let s = 0, i = n.length; s < i; s++) {
-      let u = n[s];
-      if (u.tag === a) return b(e, t.i, u.deserialize(t.s, new Fr(e, r), { id: t.i }));
+function deserializeRegExp(ctx, node) {
+  if (ctx.base.features & 32) {
+    const source = deserializeString(node.c);
+    if (source.length > MAX_REGEXP_SOURCE_LENGTH) throw new SerovalMalformedNodeError(node);
+    if (/[uv]/.test(String(node.m))) {
+      const escapes = source.match(REGEXP_PROPERTY_ESCAPE);
+      if (escapes) {
+        ctx.base.regexpPropertyEscapes -= escapes.length;
+        if (ctx.base.regexpPropertyEscapes < 0) throw new SerovalMalformedNodeError(node);
+      }
     }
+    return assignIndexedValue$1(ctx, node.i, new RegExp(source, node.m));
   }
-  throw new X(t.c);
+  throw new SerovalUnsupportedNodeError(node);
 }
-function So(e, r) {
-  let t = b(e, r.i, b(e, r.s, ee()).p);
-  return Yt(e, r.s, 22), t;
+function deserializeSet(ctx, depth, node) {
+  const result = assignIndexedValue$1(ctx, node.i, /* @__PURE__ */ new Set());
+  validateNodeList(node, node.a);
+  for (let i = 0, items = node.a, len = items.length; i < len; i++) result.add(deserialize$1(ctx, depth, items[i]));
+  return result;
 }
-function mo(e, r, t) {
-  let n = e.base.refs.get(t.i);
-  if (n) return de(e, t, t.i, 22), n.s(p(e, r, t.a[1])), o;
-  throw new V("Promise");
+function deserializeMap(ctx, depth, node) {
+  const result = assignIndexedValue$1(ctx, node.i, /* @__PURE__ */ new Map());
+  validateNodeList(node, node.e.k);
+  validateNodeList(node, node.e.v);
+  for (let i = 0, keys = node.e.k, vals = node.e.v, len = keys.length; i < len; i++) result.set(deserialize$1(ctx, depth, keys[i]), deserialize$1(ctx, depth, vals[i]));
+  return result;
 }
-function po(e, r, t) {
-  let n = e.base.refs.get(t.i);
-  if (n) return de(e, t, t.i, 22), n.f(p(e, r, t.a[1])), o;
-  throw new V("Promise");
+function deserializeArrayBuffer(ctx, node) {
+  if (typeof node.s !== "string") throw new SerovalMalformedNodeError(node);
+  if (node.s.length > ctx.base.maxBase64Length) throw new RangeError("ArrayBuffer exceeds maxBase64Length (" + ctx.base.maxBase64Length + ")");
+  const source = deserializeString(node.s);
+  const buffer = decodeArrayBuffer(source);
+  return assignIndexedValue$1(ctx, node.i, buffer);
 }
-function go(e, r, t) {
-  p(e, r, t.a[0]);
-  let n = p(e, r, t.a[1]);
-  return Rt(n);
+function deserializeView(ctx, depth, node, construct) {
+  const source = deserialize$1(ctx, depth, node.f);
+  if (!(source instanceof ArrayBuffer)) throw new SerovalMalformedNodeError(node);
+  const offset = node.b ?? 0;
+  if (offset < 0 || offset > source.byteLength) throw new SerovalMalformedNodeError(node);
+  return assignIndexedValue$1(ctx, node.i, construct ? new construct(source, offset, node.l) : new DataView(source, offset, node.l));
 }
-function yo(e, r, t) {
-  p(e, r, t.a[0]);
-  let n = p(e, r, t.a[1]);
-  return wt(n);
-}
-function No(e, r, t) {
-  let n = b(e, t.i, re());
-  Yt(e, t.i, 31);
-  let a = t.a, s = a.length;
-  if (s) for (let i = 0; i < s; i++) p(e, r, a[i]);
-  return n;
-}
-function bo(e, r, t) {
-  let n = e.base.refs.get(t.i);
-  if (n) return de(e, t, t.i, 31), n.next(p(e, r, t.f)), o;
-  throw new V("Stream");
-}
-function vo(e, r, t) {
-  let n = e.base.refs.get(t.i);
-  if (n) return de(e, t, t.i, 31), n.throw(p(e, r, t.f)), o;
-  throw new V("Stream");
-}
-function Co(e, r, t) {
-  let n = e.base.refs.get(t.i);
-  if (n) return de(e, t, t.i, 31), n.return(p(e, r, t.f)), o;
-  throw new V("Stream");
-}
-function Ao(e, r, t) {
-  return p(e, r, t.f), o;
-}
-function Eo(e, r, t) {
-  return p(e, r, t.a[1]), o;
-}
-function Io(e, r, t) {
-  let n = b(e, t.i, wr([], t.s, t.l));
-  for (let a = 0, s = t.a.length; a < s; a++) n.v[a] = p(e, r, t.a[a]);
-  return n;
-}
-function p(e, r, t) {
-  if (r > e.base.depthLimit) throw new Q(e.base.depthLimit);
-  switch (r += 1, t.t) {
-    case 2:
-      return Br(t, at, t.s);
-    case 0:
-      return Number(t.s);
-    case 1:
-      return D(String(t.s));
-    case 3:
-      if (String(t.s).length > Yn) throw new O(t);
-      return BigInt(t.s);
-    case 4:
-      return e.base.refs.get(t.i);
-    case 18:
-      return Hn(e, t);
-    case 9:
-      return Jn(e, r, t);
-    case 10:
-    case 11:
-      return Qn(e, r, t);
-    case 5:
-      return eo(e, t);
-    case 6:
-      return ro(e, t);
-    case 7:
-      return to(e, r, t);
-    case 8:
-      return no(e, r, t);
-    case 19:
-      return oo(e, t);
-    case 16:
-    case 15:
-      return ao(e, r, t);
-    case 20:
-      return so(e, r, t);
-    case 14:
-      return io(e, r, t);
-    case 13:
-      return uo(e, r, t);
-    case 12:
-      return lo(e, r, t);
-    case 17:
-      return Br(t, nt, t.s);
-    case 21:
-      return co(e, r, t);
-    case 25:
-      return fo(e, r, t);
-    case 22:
-      return So(e, t);
-    case 23:
-      return mo(e, r, t);
-    case 24:
-      return po(e, r, t);
-    case 28:
-      return go(e, r, t);
-    case 30:
-      return yo(e, r, t);
-    case 31:
-      return No(e, r, t);
-    case 32:
-      return bo(e, r, t);
-    case 33:
-      return vo(e, r, t);
-    case 34:
-      return Co(e, r, t);
-    case 27:
-      return Ao(e, r, t);
-    case 29:
-      return Eo(e, r, t);
-    case 35:
-      return Io(e, r, t);
-    default:
-      throw new h(t);
+function deserializeDictionary(ctx, depth, node, result) {
+  if (node.p) {
+    const fields = deserializeProperties(ctx, depth, node.p, {});
+    Object.defineProperties(result, Object.getOwnPropertyDescriptors(fields));
   }
+  return result;
 }
-function sr(e, r) {
+function constructError(create) {
+  const limit = Error.stackTraceLimit;
+  if (typeof limit !== "number") return create();
+  Reflect.set(Error, "stackTraceLimit", 0);
   try {
-    return p(e, 0, r);
-  } catch (t) {
-    throw new He(t);
+    return create();
+  } finally {
+    Reflect.set(Error, "stackTraceLimit", limit);
   }
 }
-var Ro = () => T, Po = Ro.toString(), Gt = /=>/.test(Po);
-function ir(e, r) {
-  return Gt ? (e.length === 1 ? e[0] : "(" + e.join(",") + ")") + "=>" + (r.startsWith("{") ? "(" + r + ")" : r) : "function(" + e.join(",") + "){return " + r + "}";
+function deserializeAggregateError(ctx, depth, node) {
+  const message = deserializeString(node.m);
+  return deserializeDictionary(ctx, depth, node, assignIndexedValue$1(ctx, node.i, constructError(() => new AggregateError([], message))));
 }
-function Kt(e, r) {
-  return Gt ? (e.length === 1 ? e[0] : "(" + e.join(",") + ")") + "=>{" + r + "}" : "function(" + e.join(",") + "){" + r + "}";
+function deserializeError(ctx, depth, node) {
+  const construct = deserializeKnownValue(node, ERROR_CONSTRUCTOR, node.s);
+  const message = deserializeString(node.m);
+  return deserializeDictionary(ctx, depth, node, assignIndexedValue$1(ctx, node.i, constructError(() => new construct(message))));
 }
-var Zt = "hjkmoquxzABCDEFGHIJKLNPQRTUVWXYZ$_", Ht = Zt.length, $t = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$_", Jt = $t.length;
-function Vr(e) {
-  let r = e % Ht, t = Zt[r];
-  for (e = (e - r) / Ht; e > 0; ) r = e % Jt, t += $t[r], e = (e - r) / Jt;
-  return t;
+function deserializePromise(ctx, depth, node) {
+  const deferred = PROMISE_CONSTRUCTOR();
+  const result = assignIndexedValue$1(ctx, node.i, deferred.p);
+  const deserialized = deserialize$1(ctx, depth, node.f);
+  if (isThennable(deserialized)) throw new SerovalMalformedNodeError(node.f);
+  if (node.s) deferred.s(deserialized);
+  else deferred.f(deserialized);
+  return result;
 }
-var xo = /^[$A-Z_][0-9A-Z_$]*$/i;
-function Mr(e) {
-  let r = e[0];
-  return (r === "$" || r === "_" || r >= "A" && r <= "Z" || r >= "a" && r <= "z") && xo.test(e);
+function deserializeBoxed(ctx, depth, node) {
+  return assignIndexedValue$1(ctx, node.i, Object(deserialize$1(ctx, depth, node.f)));
 }
-function ye(e) {
-  switch (e.t) {
-    case 0:
-      return e.s + "=" + e.v;
+function getPluginFieldChecks(node, validate) {
+  const info = node.s;
+  if (info == null || typeof info !== "object") throw new SerovalMalformedNodeError(node);
+  const checks = [];
+  for (const field of Object.keys(validate)) {
+    const check = validate[field];
+    if (check) checks.push([
+      Reflect.get(info, field),
+      field,
+      check
+    ]);
+  }
+  return checks;
+}
+function deserializePlugin(ctx, depth, node) {
+  const currentPlugins = ctx.base.plugins;
+  if (currentPlugins) {
+    const tag = deserializeString(node.c);
+    for (let i = 0, len = currentPlugins.length; i < len; i++) {
+      const plugin = currentPlugins[i];
+      if (plugin.tag === tag) {
+        const checks = plugin.validate ? getPluginFieldChecks(node, plugin.validate) : void 0;
+        return assignIndexedValue$1(ctx, node.i, plugin.deserialize(node.s, { deserialize: (current) => {
+          const value = deserialize$1(ctx, depth, current);
+          if (checks) {
+            for (const [fieldNode, field, check] of checks) if (fieldNode === current && !check(value)) throw new SerovalPluginValidationError(tag, field);
+          }
+          return value;
+        } }, { id: node.i }));
+      }
+    }
+  }
+  throw new SerovalMissingPluginError(node.c);
+}
+function deserializePromiseConstructor(ctx, node) {
+  const value = assignIndexedValue$1(ctx, node.i, assignIndexedValue$1(ctx, node.s, PROMISE_CONSTRUCTOR()).p);
+  assignNodeType(ctx, node.s, 22);
+  ctx.base.pending?.add(node.s);
+  return value;
+}
+function deserializePromiseFulfill(ctx, depth, node) {
+  const deferred = ctx.base.refs.get(node.i);
+  if (deferred) {
+    validateNodeType(ctx, node, node.i, 22);
+    const deserialized = deserialize$1(ctx, depth, node.a[1]);
+    if (isThennable(deserialized)) throw new SerovalMalformedNodeError(node.a[1]);
+    if (node.t === 23) deferred.s(deserialized);
+    else deferred.f(deserialized);
+    ctx.base.pending?.delete(node.i);
+    return;
+  }
+  throw new SerovalMissingInstanceError("Promise");
+}
+function deserializeIteratorFactoryInstance(ctx, depth, node) {
+  deserialize$1(ctx, depth, node.a[0]);
+  const source = deserialize$1(ctx, depth, node.a[1]);
+  if (!isSequence(source)) throw new SerovalMalformedNodeError(node.a[1]);
+  return sequenceToIterator(source);
+}
+function deserializeAsyncIteratorFactoryInstance(ctx, depth, node) {
+  deserialize$1(ctx, depth, node.a[0]);
+  const source = deserialize$1(ctx, depth, node.a[1]);
+  if (!isStream(source)) throw new SerovalMalformedNodeError(node.a[1]);
+  return streamToAsyncIterable(source);
+}
+function deserializeStreamConstructor(ctx, depth, node) {
+  const result = assignIndexedValue$1(ctx, node.i, new Stream(node.l === 1 ? 1 : void 0));
+  assignNodeType(ctx, node.i, 31);
+  ctx.base.pending?.add(node.i);
+  const items = node.a;
+  validateNodeList(node, items);
+  const len = items.length;
+  if (len) for (let i = 0; i < len; i++) deserialize$1(ctx, depth, items[i]);
+  return result;
+}
+function deserializeStreamCall(ctx, depth, node, method) {
+  const deferred = ctx.base.refs.get(node.i);
+  if (deferred) {
+    validateNodeType(ctx, node, node.i, 31);
+    deferred[method](deserialize$1(ctx, depth, node.f));
+    if (method !== "next") ctx.base.pending?.delete(node.i);
+    return;
+  }
+  throw new SerovalMissingInstanceError("Stream");
+}
+function deserializeIteratorFactory(ctx, depth, node) {
+  deserialize$1(ctx, depth, node.f);
+}
+function deserializeAsyncIteratorFactory(ctx, depth, node) {
+  deserialize$1(ctx, depth, node.a[1]);
+}
+function isSequenceIndex(value, size) {
+  return Number.isInteger(value) && value >= -1 && value < size;
+}
+function deserializeSequence(ctx, depth, node) {
+  validateNodeList(node, node.a);
+  const size = node.a.length;
+  if (!(isSequenceIndex(node.s, size) && isSequenceIndex(node.l, size))) throw new SerovalMalformedNodeError(node);
+  const result = assignIndexedValue$1(ctx, node.i, createSequence([], node.s, node.l));
+  assignNodeType(ctx, node.i, 35);
+  for (let i = 0; i < size; i++) result.v[i] = deserialize$1(ctx, depth, node.a[i]);
+  return result;
+}
+function deserialize$1(ctx, depth, node) {
+  if (depth > ctx.base.depthLimit) throw new SerovalDepthLimitError(ctx.base.depthLimit);
+  depth += 1;
+  switch (node.t) {
     case 2:
-      return e.s + ".set(" + e.k + "," + e.v + ")";
+      return deserializeKnownValue(node, CONSTANT_VAL, node.s);
+    case 0:
+      return Number(node.s);
     case 1:
-      return e.s + ".add(" + e.v + ")";
+      return deserializeString(String(node.s));
     case 3:
-      return e.s + ".delete(" + e.k + ")";
-  }
-}
-function To(e) {
-  let r = [], t = e[0];
-  for (let n = 1, a = e.length, s, i = t; n < a; n++) s = e[n], s.t === 0 && s.v === i.v ? t = { t: 0, s: s.s, k: o, v: ye(t) } : s.t === 2 && s.s === i.s ? t = { t: 2, s: ye(t), k: s.k, v: s.v } : s.t === 1 && s.s === i.s ? t = { t: 1, s: ye(t), k: o, v: s.v } : s.t === 3 && s.s === i.s ? t = { t: 3, s: ye(t), k: s.k, v: o } : (r.push(t), t = s), i = s;
-  return r.push(t), r;
-}
-function on(e) {
-  if (e.length) {
-    let r = "", t = To(e);
-    for (let n = 0, a = t.length; n < a; n++) r += ye(t[n]) + ",";
-    return r;
-  }
-  return o;
-}
-var Oo = "Object.create(null)", wo = "new Set", ho = "new Map", zo = "Promise.resolve", _o = "Promise.reject", ko = { 3: "Object.freeze", 2: "Object.seal", 1: "Object.preventExtensions", 0: o };
-function an(e, r) {
-  return { mode: e, plugins: r.plugins, features: r.features, marked: new Set(r.markedRefs), stack: [], flags: [], assignments: [] };
-}
-function lr(e) {
-  return { mode: 2, base: an(2, e), state: e, child: o };
-}
-var Lr = class {
-  constructor(r) {
-    this._p = r;
-  }
-  serialize(r) {
-    return f(this._p, r);
-  }
-};
-function Fo(e, r) {
-  let t = e.valid.get(r);
-  t == null && (t = e.valid.size, e.valid.set(r, t));
-  let n = e.vars[t];
-  return n == null && (n = Vr(t), e.vars[t] = n), n;
-}
-function Bo(e) {
-  return le + "[" + e + "]";
-}
-function m(e, r) {
-  return e.mode === 1 ? Fo(e.state, r) : Bo(r);
-}
-function w(e, r) {
-  e.marked.add(r);
-}
-function Ur(e, r) {
-  return e.marked.has(r);
-}
-function Yr(e, r, t) {
-  r !== 0 && (w(e.base, t), e.base.flags.push({ type: r, value: m(e, t) }));
-}
-function Vo(e) {
-  let r = "";
-  for (let t = 0, n = e.flags, a = n.length; t < a; t++) {
-    let s = n[t];
-    r += ko[s.type] + "(" + s.value + "),";
-  }
-  return r;
-}
-function sn(e) {
-  let r = on(e.assignments), t = Vo(e);
-  return r ? t ? r + t : r : t;
-}
-function qr(e, r, t) {
-  e.assignments.push({ t: 0, s: r, k: o, v: t });
-}
-function Mo(e, r, t) {
-  e.base.assignments.push({ t: 1, s: m(e, r), k: o, v: t });
-}
-function ge(e, r, t, n) {
-  e.base.assignments.push({ t: 2, s: m(e, r), k: t, v: n });
-}
-function Xt(e, r, t) {
-  e.base.assignments.push({ t: 3, s: m(e, r), k: t, v: o });
-}
-function Ne(e, r, t, n) {
-  qr(e.base, m(e, r) + "[" + t + "]", n);
-}
-function jr(e, r, t, n) {
-  qr(e.base, m(e, r) + "." + t, n);
-}
-function Lo(e, r, t, n) {
-  qr(e.base, m(e, r) + ".v[" + t + "]", n);
-}
-function F(e, r) {
-  return r.t === 4 && e.stack.includes(r.i);
-}
-function ae(e, r, t) {
-  return e.mode === 1 && !Ur(e.base, r) ? t : m(e, r) + "=" + t;
-}
-function Uo(e) {
-  return L + '.get("' + e.s + '")';
-}
-function Qt(e, r, t, n) {
-  return t ? F(e.base, t) ? (w(e.base, r), Ne(e, r, n, m(e, t.i)), "") : f(e, t) : "";
-}
-function jo(e, r) {
-  let t = r.i, n = r.a, a = n.length;
-  if (a > 0) {
-    e.base.stack.push(t);
-    let s = Qt(e, t, n[0], 0), i = s === "";
-    for (let u = 1, l; u < a; u++) l = Qt(e, t, n[u], u), s += "," + l, i = l === "";
-    return e.base.stack.pop(), Yr(e, r.o, r.i), "[" + s + (i ? ",]" : "]");
-  }
-  return "[]";
-}
-function en(e, r, t, n) {
-  if (typeof t == "string") {
-    let a = Number(t), s = a >= 0 && a.toString() === t || Mr(t);
-    if (F(e.base, n)) {
-      let i = m(e, n.i);
-      return w(e.base, r.i), s && a !== a ? jr(e, r.i, t, i) : Ne(e, r.i, s ? t : '"' + t + '"', i), "";
-    }
-    return (s ? t : '"' + t + '"') + ":" + f(e, n);
-  }
-  return "[" + f(e, t) + "]:" + f(e, n);
-}
-function un(e, r, t) {
-  let n = t.k, a = n.length;
-  if (a > 0) {
-    let s = t.v;
-    e.base.stack.push(r.i);
-    let i = en(e, r, n[0], s[0]);
-    for (let u = 1, l = i; u < a; u++) l = en(e, r, n[u], s[u]), i += (l && i && ",") + l;
-    return e.base.stack.pop(), "{" + i + "}";
-  }
-  return "{}";
-}
-function Yo(e, r) {
-  return Yr(e, r.o, r.i), un(e, r, r.p);
-}
-function qo(e, r, t, n) {
-  let a = un(e, r, t);
-  return a !== "{}" ? "Object.assign(" + n + "," + a + ")" : n;
-}
-function Wo(e, r, t, n, a) {
-  let s = e.base, i = f(e, a), u = Number(n), l = u >= 0 && u.toString() === n || Mr(n);
-  if (F(s, a)) l && u !== u ? jr(e, r.i, n, i) : Ne(e, r.i, l ? n : '"' + n + '"', i);
-  else {
-    let g = s.assignments;
-    s.assignments = t, l && u !== u ? jr(e, r.i, n, i) : Ne(e, r.i, l ? n : '"' + n + '"', i), s.assignments = g;
-  }
-}
-function Go(e, r, t, n, a) {
-  if (typeof n == "string") Wo(e, r, t, n, a);
-  else {
-    let s = e.base, i = s.stack;
-    s.stack = [];
-    let u = f(e, a);
-    s.stack = i;
-    let l = s.assignments;
-    s.assignments = t, Ne(e, r.i, f(e, n), u), s.assignments = l;
-  }
-}
-function Ko(e, r, t) {
-  let n = t.k, a = n.length;
-  if (a > 0) {
-    let s = [], i = t.v;
-    e.base.stack.push(r.i);
-    for (let u = 0; u < a; u++) Go(e, r, s, n[u], i[u]);
-    return e.base.stack.pop(), on(s);
-  }
-  return o;
-}
-function Wr(e, r, t) {
-  if (r.p) {
-    let n = e.base;
-    if (n.features & 8) t = qo(e, r, r.p, t);
-    else {
-      w(n, r.i);
-      let a = Ko(e, r, r.p);
-      if (a) return "(" + ae(e, r.i, t) + "," + a + m(e, r.i) + ")";
-    }
-  }
-  return t;
-}
-function Ho(e, r) {
-  return Yr(e, r.o, r.i), Wr(e, r, Oo);
-}
-function Jo(e) {
-  return 'new Date("' + e.s + '")';
-}
-function Zo(e, r) {
-  if (e.base.features & 32) return "/" + r.c + "/" + r.m;
-  throw new h(r);
-}
-function rn(e, r, t) {
-  let n = e.base;
-  return F(n, t) ? (w(n, r), Mo(e, r, m(e, t.i)), "") : f(e, t);
-}
-function $o(e, r) {
-  let t = wo, n = r.a, a = n.length, s = r.i;
-  if (a > 0) {
-    e.base.stack.push(s);
-    let i = rn(e, s, n[0]);
-    for (let u = 1, l = i; u < a; u++) l = rn(e, s, n[u]), i += (l && i && ",") + l;
-    e.base.stack.pop(), i && (t += "([" + i + "])");
-  }
-  return t;
-}
-function tn(e, r, t, n, a) {
-  let s = e.base;
-  if (F(s, t)) {
-    let i = m(e, t.i);
-    if (w(s, r), F(s, n)) {
-      let l = m(e, n.i);
-      return ge(e, r, i, l), "";
-    }
-    if (n.t !== 4 && n.i != null && Ur(s, n.i)) {
-      let l = "(" + f(e, n) + ",[" + a + "," + a + "])";
-      return ge(e, r, i, m(e, n.i)), Xt(e, r, a), l;
-    }
-    let u = s.stack;
-    return s.stack = [], ge(e, r, i, f(e, n)), s.stack = u, "";
-  }
-  if (F(s, n)) {
-    let i = m(e, n.i);
-    if (w(s, r), t.t !== 4 && t.i != null && Ur(s, t.i)) {
-      let l = "(" + f(e, t) + ",[" + a + "," + a + "])";
-      return ge(e, r, m(e, t.i), i), Xt(e, r, a), l;
-    }
-    let u = s.stack;
-    return s.stack = [], ge(e, r, f(e, t), i), s.stack = u, "";
-  }
-  return "[" + f(e, t) + "," + f(e, n) + "]";
-}
-function Xo(e, r) {
-  let t = ho, n = r.e.k, a = n.length, s = r.i, i = r.f, u = m(e, i.i), l = e.base;
-  if (a > 0) {
-    let g = r.e.v;
-    l.stack.push(s);
-    let S = tn(e, s, n[0], g[0], u);
-    for (let d = 1, G = S; d < a; d++) G = tn(e, s, n[d], g[d], u), S += (G && S && ",") + G;
-    l.stack.pop(), S && (t += "([" + S + "])");
-  }
-  return i.t === 26 && (w(l, i.i), t = "(" + f(e, i) + "," + t + ")"), t;
-}
-function Qo(e, r) {
-  return q(e, r.f) + '("' + r.s + '")';
-}
-function ea(e, r) {
-  return "new " + r.c + "(" + f(e, r.f) + "," + r.b + "," + r.l + ")";
-}
-function ra(e, r) {
-  return "new DataView(" + f(e, r.f) + "," + r.b + "," + r.l + ")";
-}
-function ta(e, r) {
-  let t = r.i;
-  e.base.stack.push(t);
-  let n = Wr(e, r, 'new AggregateError([],"' + r.m + '")');
-  return e.base.stack.pop(), n;
-}
-function na(e, r) {
-  return Wr(e, r, "new " + Ce[r.s] + '("' + r.m + '")');
-}
-function oa(e, r) {
-  let t, n = r.f, a = r.i, s = r.s ? zo : _o, i = e.base;
-  if (F(i, n)) {
-    let u = m(e, n.i);
-    t = s + (r.s ? "().then(" + ir([], u) + ")" : "().catch(" + Kt([], "throw " + u) + ")");
-  } else {
-    i.stack.push(a);
-    let u = f(e, n);
-    i.stack.pop(), t = s + "(" + u + ")";
-  }
-  return t;
-}
-function aa(e, r) {
-  return "Object(" + f(e, r.f) + ")";
-}
-function q(e, r) {
-  let t = f(e, r);
-  return r.t === 4 ? t : "(" + t + ")";
-}
-function sa(e, r) {
-  if (e.mode === 1) throw new h(r);
-  return "(" + ae(e, r.s, q(e, r.f) + "()") + ").p";
-}
-function ia(e, r) {
-  if (e.mode === 1) throw new h(r);
-  return q(e, r.a[0]) + "(" + m(e, r.i) + "," + f(e, r.a[1]) + ")";
-}
-function ua(e, r) {
-  if (e.mode === 1) throw new h(r);
-  return q(e, r.a[0]) + "(" + m(e, r.i) + "," + f(e, r.a[1]) + ")";
-}
-function la(e, r) {
-  let t = e.base.plugins;
-  if (t) for (let n = 0, a = t.length; n < a; n++) {
-    let s = t[n];
-    if (s.tag === r.c) return e.child == null && (e.child = new Lr(e)), s.serialize(r.s, e.child, { id: r.i });
-  }
-  throw new X(r.c);
-}
-function ca(e, r) {
-  let t = "", n = false;
-  return r.f.t !== 4 && (w(e.base, r.f.i), t = "(" + f(e, r.f) + ",", n = true), t += ae(e, r.i, "(" + At + ")(" + m(e, r.f.i) + ")"), n && (t += ")"), t;
-}
-function fa(e, r) {
-  return q(e, r.a[0]) + "(" + f(e, r.a[1]) + ")";
-}
-function Sa(e, r) {
-  let t = r.a[0], n = r.a[1], a = e.base, s = "";
-  t.t !== 4 && (w(a, t.i), s += "(" + f(e, t)), n.t !== 4 && (w(a, n.i), s += (s ? "," : "(") + f(e, n)), s && (s += ",");
-  let i = ae(e, r.i, "(" + Et + ")(" + m(e, n.i) + "," + m(e, t.i) + ")");
-  return s ? s + i + ")" : i;
-}
-function ma(e, r) {
-  return q(e, r.a[0]) + "(" + f(e, r.a[1]) + ")";
-}
-function pa(e, r) {
-  let t = ae(e, r.i, q(e, r.f) + "()"), n = r.a.length;
-  if (n) {
-    let a = f(e, r.a[0]);
-    for (let s = 1; s < n; s++) a += "," + f(e, r.a[s]);
-    return "(" + t + "," + a + "," + m(e, r.i) + ")";
-  }
-  return t;
-}
-function da(e, r) {
-  return m(e, r.i) + ".next(" + f(e, r.f) + ")";
-}
-function ga(e, r) {
-  return m(e, r.i) + ".throw(" + f(e, r.f) + ")";
-}
-function ya(e, r) {
-  return m(e, r.i) + ".return(" + f(e, r.f) + ")";
-}
-function nn(e, r, t, n) {
-  let a = e.base;
-  return F(a, n) ? (w(a, r), Lo(e, r, t, m(e, n.i)), "") : f(e, n);
-}
-function Na(e, r) {
-  let t = r.a, n = t.length, a = r.i;
-  if (n > 0) {
-    e.base.stack.push(a);
-    let s = nn(e, a, 0, t[0]);
-    for (let i = 1, u = s; i < n; i++) u = nn(e, a, i, t[i]), s += (u && s && ",") + u;
-    if (e.base.stack.pop(), s) return "{__SEROVAL_SEQUENCE__:!0,v:[" + s + "],t:" + r.s + ",d:" + r.l + "}";
-  }
-  return "{__SEROVAL_SEQUENCE__:!0,v:[],t:-1,d:0}";
-}
-function ba(e, r) {
-  switch (r.t) {
-    case 17:
-      return tt[r.s];
+      if (String(node.s).length > MAX_BIGINT_LENGTH) throw new SerovalMalformedNodeError(node);
+      return BigInt(node.s);
+    case 4:
+      return ctx.base.refs.get(node.i);
     case 18:
-      return Uo(r);
+      return deserializeReference(ctx, node);
     case 9:
-      return jo(e, r);
+      return deserializeArray(ctx, depth, node);
     case 10:
-      return Yo(e, r);
     case 11:
-      return Ho(e, r);
+      return deserializeObject(ctx, depth, node);
     case 5:
-      return Jo(r);
+      return deserializeDate(ctx, node);
     case 6:
-      return Zo(e, r);
+      return deserializeRegExp(ctx, node);
     case 7:
-      return $o(e, r);
+      return deserializeSet(ctx, depth, node);
     case 8:
-      return Xo(e, r);
+      return deserializeMap(ctx, depth, node);
     case 19:
-      return Qo(e, r);
+      return deserializeArrayBuffer(ctx, node);
     case 16:
     case 15:
-      return ea(e, r);
+      return deserializeView(ctx, depth, node, getTypedArrayConstructor(node.c));
     case 20:
-      return ra(e, r);
+      return deserializeView(ctx, depth, node);
     case 14:
-      return ta(e, r);
+      return deserializeAggregateError(ctx, depth, node);
     case 13:
-      return na(e, r);
+      return deserializeError(ctx, depth, node);
     case 12:
-      return oa(e, r);
+      return deserializePromise(ctx, depth, node);
+    case 17:
+      return assignIndexedValue$1(ctx, node.i, deserializeKnownValue(node, SYMBOL_REF, node.s));
     case 21:
-      return aa(e, r);
-    case 22:
-      return sa(e, r);
+      return deserializeBoxed(ctx, depth, node);
     case 25:
-      return la(e, r);
-    case 26:
-      return Ot[r.s];
-    case 35:
-      return Na(e, r);
-    default:
-      throw new h(r);
-  }
-}
-function f(e, r) {
-  switch (r.t) {
-    case 2:
-      return ot[r.s];
-    case 0:
-      return "" + r.s;
-    case 1:
-      return '"' + r.s + '"';
-    case 3:
-      return r.s + "n";
-    case 4:
-      return m(e, r.i);
+      return deserializePlugin(ctx, depth, node);
+    case 22:
+      return deserializePromiseConstructor(ctx, node);
     case 23:
-      return ia(e, r);
     case 24:
-      return ua(e, r);
-    case 27:
-      return ca(e, r);
+      return deserializePromiseFulfill(ctx, depth, node);
     case 28:
-      return fa(e, r);
-    case 29:
-      return Sa(e, r);
+      return deserializeIteratorFactoryInstance(ctx, depth, node);
     case 30:
-      return ma(e, r);
+      return deserializeAsyncIteratorFactoryInstance(ctx, depth, node);
     case 31:
-      return pa(e, r);
+      return deserializeStreamConstructor(ctx, depth, node);
     case 32:
-      return da(e, r);
+      return deserializeStreamCall(ctx, depth, node, "next");
     case 33:
-      return ga(e, r);
+      return deserializeStreamCall(ctx, depth, node, "throw");
     case 34:
-      return ya(e, r);
+      return deserializeStreamCall(ctx, depth, node, "return");
+    case 27:
+      return deserializeIteratorFactory(ctx, depth, node);
+    case 29:
+      return deserializeAsyncIteratorFactory(ctx, depth, node);
+    case 35:
+      return deserializeSequence(ctx, depth, node);
+    case 36:
+      return deserializeTemporal(ctx, node);
     default:
-      return ae(e, r.i, ba(e, r));
+      throw new SerovalUnsupportedNodeError(node);
   }
 }
-function fr(e, r) {
-  let t = f(e, r), n = r.i;
-  if (n == null) return t;
-  let a = sn(e.base), s = m(e, n), i = e.state.scopeId, u = i == null ? "" : le, l = a ? "(" + t + "," + a + s + ")" : t;
-  if (u === "") return r.t === 10 && !a ? "(" + l + ")" : l;
-  let g = i == null ? "()" : "(" + le + '["' + y(i) + '"])';
-  return "(" + ir([u], l) + ")" + g;
+function deserializeTop(ctx, node) {
+  ctx.base.regexpPropertyEscapes = MAX_REGEXP_PROPERTY_ESCAPES;
+  try {
+    return deserialize$1(ctx, 0, node);
+  } catch (error) {
+    throw new SerovalDeserializationError(error);
+  }
 }
-var Kr = class {
-  constructor(r, t) {
-    this._p = r;
-    this.depth = t;
+function fromJSON(source, options = {}) {
+  const plugins = resolvePlugins(options.plugins);
+  const disabledFeatures = options.disabledFeatures ?? 0;
+  const sourceFeatures = source.f ?? 127;
+  return deserializeTop(createVanillaDeserializerContext({
+    depthLimit: options.depthLimit,
+    maxBase64Length: options.maxBase64Length,
+    plugins,
+    markedRefs: source.m,
+    features: sourceFeatures & ~disabledFeatures,
+    disabledFeatures
+  }), source.t);
+}
+function createSerovalNode(t, i, s, c, m, p, e, a, f, b, o, l) {
+  if (c === void 0 && m === void 0 && p === void 0 && e === void 0 && a === void 0 && f === void 0 && b === void 0 && o === void 0 && l === void 0) return {
+    t,
+    i,
+    s
+  };
+  return {
+    t,
+    i,
+    s,
+    c,
+    m,
+    p,
+    e,
+    a,
+    f,
+    b,
+    o,
+    l
+  };
+}
+function createConstantNode(value) {
+  return createSerovalNode(2, void 0, value);
+}
+const TRUE_NODE = /* @__PURE__ */ createConstantNode(2);
+const FALSE_NODE = /* @__PURE__ */ createConstantNode(3);
+const UNDEFINED_NODE = /* @__PURE__ */ createConstantNode(1);
+const NULL_NODE = /* @__PURE__ */ createConstantNode(0);
+const NEG_ZERO_NODE = /* @__PURE__ */ createConstantNode(4);
+const INFINITY_NODE = /* @__PURE__ */ createConstantNode(5);
+const NEG_INFINITY_NODE = /* @__PURE__ */ createConstantNode(6);
+const NAN_NODE = /* @__PURE__ */ createConstantNode(7);
+function getErrorConstructor(error) {
+  for (let i = 1; i <= 6; i++) if (error instanceof ERROR_CONSTRUCTOR[i]) return i;
+  return 0;
+}
+function getErrorOptions(error, features) {
+  const options = /* @__PURE__ */ Object.create(null);
+  const construct = ERROR_CONSTRUCTOR_STRING[getErrorConstructor(error)];
+  if (error.name !== construct) options.name = error.name;
+  else if (error.constructor.name !== construct) options.name = error.constructor.name;
+  for (const name of Object.getOwnPropertyNames(error)) if (name !== "name" && name !== "message" && (name !== "stack" || features & 4)) options[name] = error[name];
+  return options;
+}
+function getObjectFlag(obj) {
+  if (Object.isExtensible(obj)) return 0;
+  if (Object.isFrozen(obj)) return 3;
+  if (Object.isSealed(obj)) return 2;
+  return 1;
+}
+function createNumberNode(value) {
+  switch (value) {
+    case Number.POSITIVE_INFINITY:
+      return INFINITY_NODE;
+    case Number.NEGATIVE_INFINITY:
+      return NEG_INFINITY_NODE;
   }
-  parse(r) {
-    return E(this._p, this.depth, r);
-  }
-}, Hr = class {
-  constructor(r, t) {
-    this._p = r;
-    this.depth = t;
-  }
-  parse(r) {
-    return E(this._p, this.depth, r);
-  }
-  parseWithError(r) {
-    return W(this._p, this.depth, r);
-  }
-  isAlive() {
-    return this._p.state.alive;
-  }
-  pushPendingState() {
-    Qr(this._p);
-  }
-  popPendingState() {
-    be(this._p);
-  }
-  onParse(r) {
-    se(this._p, r);
-  }
-  onError(r) {
-    $r(this._p, r);
-  }
+  if (value !== value) return NAN_NODE;
+  if (Object.is(value, -0)) return NEG_ZERO_NODE;
+  return createSerovalNode(0, void 0, value);
+}
+function createStringNode(value) {
+  return createSerovalNode(1, void 0, serializeString(value));
+}
+function createBigIntNode(current) {
+  return createSerovalNode(3, void 0, "" + current);
+}
+function createIndexedValueNode(id) {
+  return createSerovalNode(4, id);
+}
+const getDateTime = Date.prototype.getTime;
+const getDateISOString = Date.prototype.toISOString;
+function createDateNode(id, current) {
+  const timestamp = getDateTime.call(current);
+  return createSerovalNode(5, id, timestamp === timestamp ? getDateISOString.call(current) : "");
+}
+function createTemporalNode(id, type, temporalClass, current) {
+  return createSerovalNode(36, id, temporalClass.prototype.toString.call(current), type);
+}
+const getRegExpSource = Object.getOwnPropertyDescriptor(RegExp.prototype, "source").get;
+const getRegExpFlags = Object.getOwnPropertyDescriptor(RegExp.prototype, "flags").get;
+function createRegExpNode(id, current) {
+  return createSerovalNode(6, id, void 0, serializeString(getRegExpSource.call(current)), getRegExpFlags.call(current));
+}
+function createWKSymbolNode(id, current) {
+  return createSerovalNode(17, id, INV_SYMBOL_REF[current]);
+}
+function createReferenceNode(id, referenceId) {
+  return createSerovalNode(18, id, serializeString(referenceId));
+}
+function createPluginNode(id, tag, value) {
+  return createSerovalNode(25, id, value, serializeString(tag));
+}
+function createArrayNode(id, current, parsedItems) {
+  return createSerovalNode(9, id, void 0, void 0, void 0, void 0, void 0, parsedItems, void 0, void 0, getObjectFlag(current));
+}
+function createBoxedNode(id, boxed) {
+  return createSerovalNode(21, id, void 0, void 0, void 0, void 0, void 0, void 0, boxed);
+}
+const MAX_TYPED_ARRAY_LENGTH = 1e6;
+function assertArrayHoles(current) {
+  const len = current.length;
+  if (len > MAX_TYPED_ARRAY_LENGTH && len - Object.keys(current).length > MAX_TYPED_ARRAY_LENGTH) throw new SerovalUnsupportedTypeError(current);
+}
+function createViewNode(type, id, current, view, buffer) {
+  const isDataView = type === 20;
+  const size = view.length;
+  if (size > MAX_TYPED_ARRAY_LENGTH) throw new SerovalUnsupportedTypeError(current);
+  return createSerovalNode(type, id, void 0, isDataView ? void 0 : getTypedArrayName(current), void 0, void 0, void 0, void 0, buffer, view.byteOffset, void 0, size);
+}
+function createErrorNode(type, id, current, options) {
+  return createSerovalNode(type, id, getErrorConstructor(current), void 0, serializeString(current.message), options);
+}
+function createSetNode(id, items) {
+  return createSerovalNode(7, id, void 0, void 0, void 0, void 0, void 0, items);
+}
+function createIteratorFactoryInstanceNode(type, factory, items) {
+  return createSerovalNode(type, void 0, void 0, void 0, void 0, void 0, void 0, [factory, items]);
+}
+function createStreamConstructorNode(id, factory, sequence, live) {
+  return createSerovalNode(31, id, void 0, void 0, void 0, void 0, void 0, sequence, factory, void 0, void 0, live);
+}
+function createStreamEventNode(type, id, parsed) {
+  return createSerovalNode(type, id, void 0, void 0, void 0, void 0, void 0, void 0, parsed);
+}
+function createSequenceNode(id, sequence, throwAt, doneAt) {
+  return createSerovalNode(35, id, throwAt, void 0, void 0, void 0, void 0, sequence, void 0, void 0, void 0, doneAt);
+}
+const ITERATOR = {};
+const ASYNC_ITERATOR = {};
+const SPECIAL_REFS = {
+  [0]: {},
+  [1]: {},
+  [2]: {},
+  [3]: {},
+  [4]: {},
+  [5]: {}
 };
-function va(e) {
-  return { alive: true, pending: 0, initial: true, buffer: [], onParse: e.onParse, onError: e.onError, onDone: e.onDone };
-}
-function Jr(e) {
-  return { type: 2, base: me(2, e), state: va(e) };
-}
-function Ca(e, r, t) {
-  let n = [];
-  for (let a = 0, s = t.length; a < s; a++) a in t ? n[a] = E(e, r, t[a]) : n[a] = 0;
-  return n;
-}
-function Aa(e, r, t, n) {
-  return _e(t, n, Ca(e, r, n));
-}
-function Zr(e, r, t) {
-  let n = Object.entries(t), a = [], s = [];
-  for (let i = 0, u = n.length; i < u; i++) a.push(y(n[i][0])), s.push(E(e, r, n[i][1]));
-  return C in t && (a.push(I(e.base, C)), s.push(Ue(rr(e.base), E(e, r, $e(t))))), v in t && (a.push(I(e.base, v)), s.push(je(tr(e.base), E(e, r, e.type === 1 ? re() : Qe(t))))), P in t && (a.push(I(e.base, P)), s.push($(t[P]))), R in t && (a.push(I(e.base, R)), s.push(t[R] ? H : J)), { k: a, v: s };
-}
-function Gr(e, r, t, n, a) {
-  return nr(t, n, a, Zr(e, r, n));
-}
-function Ea(e, r, t, n) {
-  return ke(t, E(e, r, n.valueOf()));
-}
-function Ia(e, r, t, n) {
-  return De(t, n, E(e, r, n.buffer));
-}
-function Ra(e, r, t, n) {
-  return Fe(t, n, E(e, r, n.buffer));
-}
-function Pa(e, r, t, n) {
-  return Be(t, n, E(e, r, n.buffer));
-}
-function ln(e, r, t, n) {
-  let a = Z(n, e.base.features);
-  return Ve(t, n, a ? Zr(e, r, a) : o);
-}
-function xa(e, r, t, n) {
-  let a = Z(n, e.base.features);
-  return Me(t, n, a ? Zr(e, r, a) : o);
-}
-function Ta(e, r, t, n) {
-  let a = [], s = [];
-  for (let [i, u] of n.entries()) a.push(E(e, r, i)), s.push(E(e, r, u));
-  return or(e.base, t, a, s);
-}
-function Oa(e, r, t, n) {
-  let a = [];
-  for (let s of n.keys()) a.push(E(e, r, s));
-  return Le(t, a);
-}
-function wa(e, r, t, n) {
-  let a = Ye(t, k(e.base, 4), []);
-  return e.type === 1 || (Qr(e), n.on({ next: (s) => {
-    if (e.state.alive) {
-      let i = W(e, r, s);
-      i && se(e, qe(t, i));
-    }
-  }, throw: (s) => {
-    if (e.state.alive) {
-      let i = W(e, r, s);
-      i && se(e, We(t, i));
-    }
-    be(e);
-  }, return: (s) => {
-    if (e.state.alive) {
-      let i = W(e, r, s);
-      i && se(e, Ge(t, i));
-    }
-    be(e);
-  } })), a;
-}
-function ha(e, r, t) {
-  if (this.state.alive) {
-    let n = W(this, r, t);
-    n && se(this, c(23, e, o, o, o, o, o, [k(this.base, 2), n], o, o, o, o)), be(this);
+const SPECIAL_REF_STRING = {
+  [0]: "[]",
+  [1]: SERIALIZED_PROMISE_CONSTRUCTOR,
+  [2]: SERIALIZED_PROMISE_SUCCESS,
+  [3]: SERIALIZED_PROMISE_FAILURE,
+  [4]: SERIALIZED_STREAM_CONSTRUCTOR,
+  [5]: SERIALIZED_ARRAY_BUFFER_CONSTRUCTOR
+};
+async function promiseToResult(current) {
+  try {
+    return [1, await current];
+  } catch (e) {
+    return [0, e];
   }
 }
-function za(e, r, t) {
-  if (this.state.alive) {
-    let n = W(this, r, t);
-    n && se(this, c(24, e, o, o, o, o, o, [k(this.base, 3), n], o, o, o, o));
+function createBaseParserContext(options) {
+  return {
+    plugins: options.plugins,
+    plainObjectPlugins: getPlainObjectPlugins(options.plugins),
+    marked: /* @__PURE__ */ new Set(),
+    features: 127 ^ (options.disabledFeatures ?? 0),
+    refs: options.refs ?? /* @__PURE__ */ new Map(),
+    depthLimit: options.depthLimit || 1e3,
+    compactArrayBufferViews: options.compactArrayBufferViews ?? false
+  };
+}
+function getObjectPlugins(ctx, current, currentClass) {
+  return currentClass === Object && Object.getPrototypeOf(current) === Object.prototype ? ctx.plainObjectPlugins : ctx.plugins;
+}
+function markParserRef(ctx, id) {
+  ctx.marked.add(id);
+}
+function createIndexForValue(ctx, current) {
+  const id = ctx.refs.size;
+  ctx.refs.set(current, id);
+  return id;
+}
+function rollbackRefs(refs, size) {
+  if (refs.size > size) {
+    for (const [value, id] of refs) if (id >= size) refs.delete(value);
   }
-  be(this);
 }
-function _a(e, r, t, n) {
-  let a = zr(e.base, {});
-  return e.type === 2 && (Qr(e), n.then(ha.bind(e, a, r), za.bind(e, a, r))), zt(e.base, t, a);
-}
-function ka(e, r, t, n, a) {
-  for (let s = 0, i = a.length; s < i; s++) {
-    let u = a[s];
-    if (u.parse.sync && u.test(n)) return ce(t, u.tag, u.parse.sync(n, new Kr(e, r), { id: t }));
+function getNodeForIndexedValue(ctx, current) {
+  const registeredId = ctx.refs.get(current);
+  if (registeredId != null) {
+    markParserRef(ctx, registeredId);
+    return createIndexedValueNode(registeredId);
   }
-  return o;
+  return createIndexForValue(ctx, current);
 }
-function Da(e, r, t, n, a) {
-  for (let s = 0, i = a.length; s < i; s++) {
-    let u = a[s];
-    if (u.parse.stream && u.test(n)) return ce(t, u.tag, u.parse.stream(n, new Hr(e, r), { id: t }));
+function getReferenceNode(ctx, current) {
+  const indexed = getNodeForIndexedValue(ctx, current);
+  if (typeof indexed !== "number") return indexed;
+  const referenceId = getReferenceID(current);
+  return referenceId === void 0 ? indexed : createReferenceNode(indexed, referenceId);
+}
+function parseWellKnownSymbol(ctx, current) {
+  const ref = getReferenceNode(ctx, current);
+  if (typeof ref !== "number") return ref;
+  if (current in INV_SYMBOL_REF) return createWKSymbolNode(ref, current);
+  throw new SerovalUnsupportedTypeError(current);
+}
+function parseSpecialReference(ctx, ref) {
+  const result = getNodeForIndexedValue(ctx, SPECIAL_REFS[ref]);
+  if (typeof result !== "number") return result;
+  return createSerovalNode(26, result, ref);
+}
+function parseIteratorFactory(ctx) {
+  const result = getNodeForIndexedValue(ctx, ITERATOR);
+  if (typeof result !== "number") return result;
+  return createSerovalNode(27, result, void 0, void 0, void 0, void 0, void 0, void 0, parseWellKnownSymbol(ctx, SYM_ITERATOR));
+}
+function parseAsyncIteratorFactory(ctx) {
+  const result = getNodeForIndexedValue(ctx, ASYNC_ITERATOR);
+  if (typeof result !== "number") return result;
+  return createSerovalNode(29, result, void 0, void 0, void 0, void 0, void 0, [parseSpecialReference(ctx, 1), parseWellKnownSymbol(ctx, SYM_ASYNC_ITERATOR)]);
+}
+function getTemporalType(currentClass) {
+  switch (currentClass) {
+    case Temporal.Instant:
+      return 0;
+    case Temporal.Duration:
+      return 1;
+    case Temporal.PlainDate:
+      return 2;
+    case Temporal.PlainDateTime:
+      return 3;
+    case Temporal.PlainMonthDay:
+      return 4;
+    case Temporal.PlainTime:
+      return 5;
+    case Temporal.PlainYearMonth:
+      return 6;
+    case Temporal.ZonedDateTime:
+      return 7;
+    default:
+      return;
   }
-  return o;
 }
-function cn(e, r, t, n) {
-  let a = e.base.plugins;
-  return a ? e.type === 1 ? ka(e, r, t, n, a) : Da(e, r, t, n, a) : o;
+function getObjectClass(current) {
+  const proto = Object.getPrototypeOf(current);
+  if (proto === null) return void 0;
+  if (proto === Object.prototype) return Object;
+  const currentClass = proto.constructor;
+  if (typeof currentClass !== "function" || currentClass === Object || currentClass.prototype === proto) return currentClass;
+  return proto;
 }
-function Fa(e, r, t, n) {
-  let a = [];
-  for (let s = 0, i = n.v.length; s < i; s++) a[s] = E(e, r, n.v[s]);
-  return Ke(t, a, n.t, n.d);
-}
-function Ba(e, r, t, n, a) {
-  switch (a) {
+function getObjectKind(current, currentClass, features) {
+  switch (currentClass) {
     case Object:
-      return Gr(e, r, t, n, false);
-    case o:
-      return Gr(e, r, t, n, true);
+      return 1;
+    case void 0:
+      return 2;
     case Date:
-      return he(t, n);
+      return 3;
     case Error:
     case EvalError:
     case RangeError:
@@ -1617,14 +1460,14 @@ function Ba(e, r, t, n, a) {
     case SyntaxError:
     case TypeError:
     case URIError:
-      return ln(e, r, t, n);
+      return 4;
     case Number:
     case Boolean:
     case String:
     case BigInt:
-      return Ea(e, r, t, n);
+      return 6;
     case ArrayBuffer:
-      return ar(e.base, t, n);
+      return 7;
     case Int8Array:
     case Int16Array:
     case Int32Array:
@@ -1634,143 +1477,1759 @@ function Ba(e, r, t, n, a) {
     case Uint8ClampedArray:
     case Float32Array:
     case Float64Array:
-      return Ia(e, r, t, n);
+      return 8;
     case DataView:
-      return Pa(e, r, t, n);
+      return 10;
     case Map:
-      return Ta(e, r, t, n);
+      return 11;
     case Set:
-      return Oa(e, r, t, n);
+      return 12;
   }
-  if (a === Promise || n instanceof Promise) return _a(e, r, t, n);
-  let s = e.base.features;
-  if (s & 32 && a === RegExp) return ze(t, n);
-  if (s & 16) switch (a) {
-    case BigInt64Array:
-    case BigUint64Array:
-      return Ra(e, r, t, n);
+  if (currentClass === Promise || current instanceof Promise) return 13;
+  if (features & 32 && currentClass === RegExp) return 14;
+  if (features & 16 && (currentClass === BigInt64Array || currentClass === BigUint64Array)) return 9;
+  if (features & 1 && typeof AggregateError !== "undefined" && (currentClass === AggregateError || current instanceof AggregateError)) return 5;
+  if (features & 64 && typeof Temporal !== "undefined" && getTemporalType(currentClass) != null) return 15;
+  if (ArrayBuffer.isView(current)) {
+    const name = getTypedArrayName(current);
+    if (name === void 0) return 10;
+    if (name !== "BigInt64Array" && name !== "BigUint64Array") return 8;
+    if (features & 16) return 9;
   }
-  if (s & 1 && typeof AggregateError != "undefined" && (a === AggregateError || n instanceof AggregateError)) return xa(e, r, t, n);
-  if (n instanceof Error) return ln(e, r, t, n);
-  if (C in n || v in n) return Gr(e, r, t, n, !!a);
-  throw new x(n);
+  if (current instanceof Error) return 4;
+  if (SYM_ITERATOR in current || SYM_ASYNC_ITERATOR in current) return 16;
+  return 0;
 }
-function Va(e, r, t, n) {
-  if (Array.isArray(n)) return Aa(e, r, t, n);
-  if (Xe(n)) return wa(e, r, t, n);
-  if (Ze(n)) return Fa(e, r, t, n);
-  let a = n.constructor;
-  if (a === j) return E(e, r, n.replacement);
-  let s = cn(e, r, t, n);
-  return s || Ba(e, r, t, n, a);
+function createObjectNode(id, current, empty, record) {
+  return createSerovalNode(empty ? 11 : 10, id, void 0, void 0, void 0, record, void 0, void 0, void 0, void 0, getObjectFlag(current));
 }
-function Ma(e, r, t) {
-  let n = Y(e.base, t);
-  if (n.type !== 0) return n.value;
-  let a = cn(e, r, n.value, t);
-  if (a) return a;
-  throw new x(t);
+function parseMapSentinel(ctx) {
+  return parseSpecialReference(ctx, 0);
 }
-function E(e, r, t) {
-  if (r >= e.base.depthLimit) throw new Q(e.base.depthLimit);
-  switch (typeof t) {
-    case "boolean":
-      return t ? H : J;
-    case "undefined":
-      return Ae;
-    case "string":
-      return $(t);
-    case "number":
-      return Oe(t);
-    case "bigint":
-      return we(t);
-    case "object": {
-      if (t) {
-        let n = Y(e.base, t);
-        return n.type === 0 ? Va(e, r + 1, n.value, t) : n.value;
+function createMapNode(id, sentinel, k, v) {
+  return createSerovalNode(8, id, void 0, void 0, void 0, void 0, {
+    k,
+    v
+  }, void 0, sentinel);
+}
+function createPromiseConstructorNode(ctx, id, resolver) {
+  return createSerovalNode(22, id, resolver, void 0, void 0, void 0, void 0, void 0, parseSpecialReference(ctx, 1));
+}
+function getArrayBufferView(ctx, view) {
+  if (!ctx.compactArrayBufferViews) return view;
+  return {
+    buffer: new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer,
+    byteOffset: 0,
+    byteLength: view.byteLength,
+    length: view.length
+  };
+}
+function createArrayBufferNode(ctx, id, current) {
+  return createSerovalNode(19, id, encodeArrayBuffer(current), void 0, void 0, void 0, void 0, void 0, parseSpecialReference(ctx, 5));
+}
+function createAsyncParserContext(options) {
+  return { base: createBaseParserContext(options) };
+}
+function ignoreRejection() {
+}
+function handleChildPromises(values) {
+  for (const value of values) if (value instanceof Promise) Promise.prototype.then.call(value, void 0, ignoreRejection);
+}
+async function parseItems$1(ctx, depth, current) {
+  assertArrayHoles(current);
+  const len = current.length;
+  const nodes = new Array(len);
+  const values = new Array(len);
+  const present = new Array(len);
+  for (let i = 0; i < len; i++) {
+    present[i] = i in current;
+    if (present[i]) values[i] = current[i];
+  }
+  handleChildPromises(values);
+  for (let i = 0, node; i < len; i++) if (present[i]) {
+    node = parseValueAsync(ctx, depth, values[i]);
+    nodes[i] = node instanceof Promise ? await node : node;
+  } else nodes[i] = 0;
+  return nodes;
+}
+async function parseArray$1(ctx, depth, id, current) {
+  return createArrayNode(id, current, await parseItems$1(ctx, depth, current));
+}
+async function parseProperties$1(ctx, depth, properties) {
+  const keys = Object.keys(properties);
+  const len = keys.length;
+  const keyNodes = new Array(len);
+  const valueNodes = new Array(len);
+  const values = new Array(len);
+  for (let i = 0; i < len; i++) values[i] = properties[keys[i]];
+  handleChildPromises(values);
+  for (let i = 0, node; i < len; i++) {
+    keyNodes[i] = serializeString(keys[i]);
+    node = parseValueAsync(ctx, depth, values[i]);
+    valueNodes[i] = node instanceof Promise ? await node : node;
+  }
+  if (SYM_ITERATOR in properties) {
+    keyNodes.push(parseWellKnownSymbol(ctx.base, SYM_ITERATOR));
+    valueNodes.push(createIteratorFactoryInstanceNode(28, parseIteratorFactory(ctx.base), await parseAsync(ctx, depth, createSequenceFromIterable(properties))));
+  }
+  if (SYM_ASYNC_ITERATOR in properties) {
+    keyNodes.push(parseWellKnownSymbol(ctx.base, SYM_ASYNC_ITERATOR));
+    valueNodes.push(createIteratorFactoryInstanceNode(30, parseAsyncIteratorFactory(ctx.base), await parseAsyncIterable$1(ctx, depth, properties)));
+  }
+  if (SYM_TO_STRING_TAG in properties) {
+    keyNodes.push(parseWellKnownSymbol(ctx.base, SYM_TO_STRING_TAG));
+    valueNodes.push(createStringNode(properties[SYM_TO_STRING_TAG]));
+  }
+  if (SYM_IS_CONCAT_SPREADABLE in properties) {
+    keyNodes.push(parseWellKnownSymbol(ctx.base, SYM_IS_CONCAT_SPREADABLE));
+    valueNodes.push(properties[SYM_IS_CONCAT_SPREADABLE] ? TRUE_NODE : FALSE_NODE);
+  }
+  return {
+    k: keyNodes,
+    v: valueNodes
+  };
+}
+async function parsePlainObject$1(ctx, depth, id, current, empty) {
+  return createObjectNode(id, current, empty, await parseProperties$1(ctx, depth, current));
+}
+async function parseBoxed$1(ctx, depth, id, current) {
+  const node = parseValueAsync(ctx, depth, current.valueOf());
+  return createBoxedNode(id, node instanceof Promise ? await node : node);
+}
+async function parseView$1(ctx, depth, type, id, current) {
+  const view = getArrayBufferView(ctx.base, readArrayBufferView(current, type === 20));
+  return createViewNode(type, id, current, view, await parseAsync(ctx, depth, view.buffer));
+}
+async function parseError$1(ctx, depth, type, id, current) {
+  const options = getErrorOptions(current, ctx.base.features);
+  return createErrorNode(type, id, current, options ? await parseProperties$1(ctx, depth, options) : void 0);
+}
+async function parseMap$1(ctx, depth, id, current) {
+  const sentinel = parseMapSentinel(ctx.base);
+  const entries = [...current.entries()];
+  const keyNodes = new Array(entries.length);
+  const valueNodes = new Array(entries.length);
+  const keys = new Array(entries.length);
+  const values = new Array(entries.length);
+  for (let i = 0; i < entries.length; i++) {
+    keys[i] = entries[i][0];
+    values[i] = entries[i][1];
+  }
+  handleChildPromises(keys);
+  handleChildPromises(values);
+  for (let i = 0, node; i < entries.length; i++) {
+    node = parseValueAsync(ctx, depth, keys[i]);
+    keyNodes[i] = node instanceof Promise ? await node : node;
+    node = parseValueAsync(ctx, depth, values[i]);
+    valueNodes[i] = node instanceof Promise ? await node : node;
+  }
+  return createMapNode(id, sentinel, keyNodes, valueNodes);
+}
+async function parseSet$1(ctx, depth, id, current) {
+  const values = [...current.keys()];
+  const items = new Array(values.length);
+  handleChildPromises(values);
+  for (let i = 0, node; i < values.length; i++) {
+    node = parseValueAsync(ctx, depth, values[i]);
+    items[i] = node instanceof Promise ? await node : node;
+  }
+  return createSetNode(id, items);
+}
+async function parsePlugin$1(ctx, depth, id, current, currentPlugins) {
+  if (currentPlugins) for (let i = 0, len = currentPlugins.length; i < len; i++) {
+    const plugin = currentPlugins[i];
+    if (plugin.parse.async && plugin.test(current)) return createPluginNode(id, plugin.tag, await plugin.parse.async(current, {
+      parse: (value) => parseAsync(ctx, depth, value),
+      parseStreamSource(source) {
+        if (depth >= ctx.base.depthLimit) throw new SerovalDepthLimitError(ctx.base.depthLimit);
+        return parseAsyncIterable$1(ctx, depth + 1, source);
       }
-      return Ee;
+    }, { id }));
+  }
+}
+async function parsePromise$1(ctx, depth, id, current) {
+  const [status, result] = await promiseToResult(current);
+  return createSerovalNode(12, id, status, void 0, void 0, void 0, void 0, void 0, await parseAsync(ctx, depth, result));
+}
+function parseStreamHandle(depth, id, current, resolve, reject) {
+  const sequence = [];
+  let unparsed = 0;
+  let ended = false;
+  let settled = false;
+  const fail = (error) => {
+    if (!settled) {
+      settled = true;
+      try {
+        cleanup(error);
+      } catch {
+      }
+      reject(error);
     }
-    case "symbol":
-      return I(e.base, t);
-    case "function":
-      return Ma(e, r, t);
-    default:
-      throw new x(t);
-  }
+  };
+  const handle = (type) => (value, accept) => {
+    if (settled) return;
+    markParserRef(this.base, id);
+    const slot = sequence.push(void 0) - 1;
+    unparsed++;
+    if (type !== 32) ended = true;
+    parseAsync(this, depth, value).then((data) => {
+      if (!settled) {
+        sequence[slot] = createStreamEventNode(type, id, data);
+        unparsed--;
+        accept?.();
+        if (ended && unparsed === 0) {
+          settled = true;
+          try {
+            cleanup();
+          } catch (error) {
+            reject(error);
+            return;
+          }
+          resolve(sequence);
+        }
+      }
+    }, fail);
+  };
+  const listener = {
+    next: handle(32),
+    throw: handle(33),
+    return: handle(34)
+  };
+  const cleanup = isLiveStream(current) ? current.pump(listener) : current.on(listener);
 }
-function se(e, r) {
-  e.state.initial ? e.state.buffer.push(r) : Xr(e, r, false);
+async function parseStream$1(ctx, depth, id, current) {
+  return createStreamConstructorNode(id, parseSpecialReference(ctx.base, 4), await new Promise(parseStreamHandle.bind(ctx, depth, id, current)));
 }
-function $r(e, r) {
-  if (e.state.onError) e.state.onError(r);
-  else throw r instanceof z ? r : new z(r);
-}
-function fn(e) {
-  e.state.onDone && e.state.onDone();
-}
-function Xr(e, r, t) {
-  try {
-    e.state.onParse(r, t);
-  } catch (n) {
-    $r(e, n);
-  }
-}
-function Qr(e) {
-  e.state.pending++;
-}
-function be(e) {
-  --e.state.pending <= 0 && fn(e);
-}
-function W(e, r, t) {
-  try {
-    return E(e, r, t);
-  } catch (n) {
-    return $r(e, n), o;
-  }
-}
-function et(e, r) {
-  let t = W(e, 0, r);
-  t && (Xr(e, t, true), e.state.initial = false, La(e, e.state), e.state.pending <= 0 && Sr(e));
-}
-function La(e, r) {
-  for (let t = 0, n = r.buffer.length; t < n; t++) Xr(e, r.buffer[t], false);
-}
-function Sr(e) {
-  e.state.alive && (fn(e), e.state.alive = false);
-}
-async function su(e, r = {}) {
-  let t = A(r.plugins), n = te(2, { plugins: t, disabledFeatures: r.disabledFeatures, refs: r.refs });
-  return await ne(n, e);
-}
-function Sn(e, r) {
-  let t = A(r.plugins), n = Jr({ plugins: t, refs: r.refs, disabledFeatures: r.disabledFeatures, onParse(a, s) {
-    let i = lr({ plugins: t, features: n.base.features, scopeId: r.scopeId, markedRefs: n.base.marked }), u;
+async function parseAsyncIterable$1(ctx, depth, current) {
+  const id = createIndexForValue(ctx.base, {});
+  const reference = parseSpecialReference(ctx.base, 4);
+  const iterator = current[SYM_ASYNC_ITERATOR]();
+  const sequence = [];
+  for (; ; ) {
+    let result;
+    markParserRef(ctx.base, id);
     try {
-      u = fr(i, a);
-    } catch (l) {
-      r.onError && r.onError(l);
+      result = await iterator.next();
+    } catch (error) {
+      sequence.push(createStreamEventNode(33, id, await parseAsync(ctx, depth, error)));
+      break;
+    }
+    let parsed;
+    try {
+      parsed = await parseAsync(ctx, depth, result.value);
+    } catch (error) {
+      Promise.resolve().then(() => iterator.return?.()).catch(() => {
+      });
+      throw error;
+    }
+    sequence.push(createStreamEventNode(result.done ? 34 : 32, id, parsed));
+    if (result.done) break;
+  }
+  return createStreamConstructorNode(id, reference, sequence);
+}
+async function parseSequence$1(ctx, depth, id, current) {
+  const len = current.v.length;
+  const nodes = new Array(len);
+  for (let i = 0, node; i < len; i++) {
+    node = parseValueAsync(ctx, depth, current.v[i]);
+    nodes[i] = node instanceof Promise ? await node : node;
+  }
+  return createSequenceNode(id, nodes, current.t, current.d);
+}
+async function parseObjectAsync(ctx, depth, id, current) {
+  if (Array.isArray(current)) return parseArray$1(ctx, depth, id, current);
+  if (isStream(current)) return parseStream$1(ctx, depth, id, current);
+  if (isSequence(current)) return parseSequence$1(ctx, depth, id, current);
+  const currentClass = getObjectClass(current);
+  if (currentClass === OpaqueReference) return parseAsync(ctx, depth, current.replacement);
+  const parsed = await parsePlugin$1(ctx, depth, id, current, getObjectPlugins(ctx.base, current, currentClass));
+  if (parsed) return parsed;
+  if (currentClass === Object) return parsePlainObject$1(ctx, depth, id, current, false);
+  switch (getObjectKind(current, currentClass, ctx.base.features)) {
+    case 2:
+      return parsePlainObject$1(ctx, depth, id, current, true);
+    case 3:
+      return createDateNode(id, current);
+    case 4:
+      return parseError$1(ctx, depth, 13, id, current);
+    case 5:
+      return parseError$1(ctx, depth, 14, id, current);
+    case 6:
+      return parseBoxed$1(ctx, depth, id, current);
+    case 7:
+      return createArrayBufferNode(ctx.base, id, current);
+    case 8:
+      return parseView$1(ctx, depth, 15, id, current);
+    case 9:
+      return parseView$1(ctx, depth, 16, id, current);
+    case 10:
+      return parseView$1(ctx, depth, 20, id, current);
+    case 11:
+      return parseMap$1(ctx, depth, id, current);
+    case 12:
+      return parseSet$1(ctx, depth, id, current);
+    case 13:
+      return parsePromise$1(ctx, depth, id, current);
+    case 14:
+      return createRegExpNode(id, current);
+    case 15:
+      return createTemporalNode(id, getTemporalType(currentClass), currentClass, current);
+    case 16:
+      return parsePlainObject$1(ctx, depth, id, current, !!currentClass);
+    default:
+      throw new SerovalUnsupportedTypeError(current);
+  }
+}
+async function parseFunctionAsync(ctx, depth, current) {
+  const ref = getReferenceNode(ctx.base, current);
+  if (typeof ref !== "number") return ref;
+  const plugin = await parsePlugin$1(ctx, depth, ref, current, ctx.base.plugins);
+  if (plugin) return plugin;
+  throw new SerovalUnsupportedTypeError(current);
+}
+function parseValueAsync(ctx, depth, current) {
+  if (depth >= ctx.base.depthLimit) throw new SerovalDepthLimitError(ctx.base.depthLimit);
+  switch (typeof current) {
+    case "boolean":
+      return current ? TRUE_NODE : FALSE_NODE;
+    case "undefined":
+      return UNDEFINED_NODE;
+    case "string":
+      return createStringNode(current);
+    case "number":
+      return createNumberNode(current);
+    case "bigint":
+      return createBigIntNode(current);
+    case "object":
+      if (current) {
+        const ref = getReferenceNode(ctx.base, current);
+        return typeof ref === "number" ? parseObjectAsync(ctx, depth + 1, ref, current) : ref;
+      }
+      return NULL_NODE;
+    case "symbol":
+      return parseWellKnownSymbol(ctx.base, current);
+    case "function":
+      return parseFunctionAsync(ctx, depth, current);
+    default:
+      throw new SerovalUnsupportedTypeError(current);
+  }
+}
+async function parseAsync(ctx, depth, current) {
+  return await parseValueAsync(ctx, depth, current);
+}
+async function parseTopAsync(ctx, current) {
+  const refs = ctx.base.refs;
+  const size = refs.size;
+  try {
+    return await parseAsync(ctx, 0, current);
+  } catch (error) {
+    rollbackRefs(refs, size);
+    throw error instanceof SerovalParserError ? error : new SerovalParserError(error);
+  }
+}
+const RETURN = () => T;
+const IS_MODERN = /* @__PURE__ */ (/* @__PURE__ */ RETURN.toString()).includes("=>");
+function createFunction(parameters, body) {
+  if (IS_MODERN) return (parameters.length === 1 ? parameters[0] : "(" + parameters.join(",") + ")") + "=>" + (body.startsWith("{") ? "(" + body + ")" : body);
+  return "function(" + parameters.join(",") + "){return " + body + "}";
+}
+function createEffectfulFunction(parameters, body) {
+  if (IS_MODERN) return (parameters.length === 1 ? parameters[0] : "(" + parameters.join(",") + ")") + "=>{" + body + "}";
+  return "function(" + parameters.join(",") + "){" + body + "}";
+}
+const REF_START_CHARS = "hjkmoquxzABCDEFGHIJKLNPQRTUVWXYZ$_";
+const REF_START_CHARS_LEN = 34;
+const REF_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$_";
+const REF_CHARS_LEN = 64;
+function getIdentifier(index) {
+  let mod = index % REF_START_CHARS_LEN;
+  let ref = REF_START_CHARS[mod];
+  index = (index - mod) / REF_START_CHARS_LEN;
+  while (index > 0) {
+    mod = index % REF_CHARS_LEN;
+    ref += REF_CHARS[mod];
+    index = (index - mod) / REF_CHARS_LEN;
+  }
+  return ref;
+}
+function isValidIdentifier(name) {
+  const len = name.length;
+  for (let i = 0; i < len; i++) {
+    const code = name.charCodeAt(i);
+    if (!(code >= 97 && code <= 122 || code >= 65 && code <= 90 || code >= 48 && code <= 57 && i > 0 || code === 95 || code === 36)) return false;
+  }
+  return len > 0;
+}
+function getAssignmentExpression(assignment) {
+  switch (assignment.t) {
+    case 0:
+      return assignment.s + "=" + assignment.v;
+    case 2:
+      return assignment.s + ".set(" + assignment.k + "," + assignment.v + ")";
+    case 1:
+      return assignment.s + ".add(" + assignment.v + ")";
+    case 3:
+      return assignment.s + ".delete(" + assignment.k + ")";
+    case 4:
+      return "Object.defineProperty(" + assignment.s + ',"__proto__",{value:' + assignment.k + ",configurable:!0,enumerable:!0,writable:!0})";
+  }
+}
+const MAX_ASSIGNMENT_CHAIN_LENGTH = 100;
+function resolveAssignments(assignments, chainValues = true) {
+  if (!assignments.length) return void 0;
+  let previous = assignments[0];
+  let expression = getAssignmentExpression(previous);
+  let result = "";
+  let chainLength = 1;
+  for (let index = 1, length = assignments.length; index < length; index++) {
+    const assignment = assignments[index];
+    if (chainLength === MAX_ASSIGNMENT_CHAIN_LENGTH) {
+      result += expression + ",";
+      expression = getAssignmentExpression(assignment);
+      chainLength = 0;
+    } else if (chainValues && assignment.t === 0 && previous.t === 0 && assignment.v === previous.v) expression = assignment.s + "=" + expression;
+    else if (assignment.t === 2 && previous.t === 2 && assignment.s === previous.s) expression += ".set(" + assignment.k + "," + assignment.v + ")";
+    else if (assignment.t === 1 && previous.t === 1 && assignment.s === previous.s) expression += ".add(" + assignment.v + ")";
+    else if (assignment.t === 3 && previous.t === 2 && assignment.s === previous.s) expression += ".delete(" + assignment.k + ")";
+    else {
+      result += expression + ",";
+      expression = getAssignmentExpression(assignment);
+      chainLength = 0;
+    }
+    chainLength++;
+    previous = assignment;
+  }
+  return result + expression + ",";
+}
+const NULL_CONSTRUCTOR = "Object.create(null)";
+const SET_CONSTRUCTOR = "new Set";
+const MAP_CONSTRUCTOR = "new Map";
+const PROMISE_RESOLVE = "Promise.resolve";
+const PROMISE_REJECT = "Promise.reject";
+const OBJECT_FLAG_CONSTRUCTOR = {
+  [3]: "Object.freeze",
+  [2]: "Object.seal",
+  [1]: "Object.preventExtensions",
+  [0]: void 0
+};
+function createBaseSerializerContext(mode, options) {
+  return {
+    mode,
+    plugins: options.plugins,
+    features: options.features,
+    marked: Array.isArray(options.markedRefs) ? new Set(options.markedRefs) : options.markedRefs,
+    stack: [],
+    flags: [],
+    assignments: [],
+    assignAll: !options.assignSharedRefsOnly
+  };
+}
+function createCrossSerializerContext(options) {
+  return {
+    mode: 2,
+    base: createBaseSerializerContext(2, options),
+    state: options
+  };
+}
+function getVanillaRefParam(state, index) {
+  let actualIndex = state.valid.get(index);
+  if (actualIndex == null) {
+    actualIndex = state.valid.size;
+    state.valid.set(index, actualIndex);
+  }
+  let identifier = state.vars[actualIndex];
+  if (identifier == null) {
+    identifier = getIdentifier(actualIndex);
+    state.vars[actualIndex] = identifier;
+  }
+  return identifier;
+}
+function getCrossRefParam(id) {
+  return "$R[" + id + "]";
+}
+function getRefParam(ctx, id) {
+  return ctx.mode === 1 ? getVanillaRefParam(ctx.state, id) : getCrossRefParam(id);
+}
+function markSerializerRef(ctx, id) {
+  ctx.marked.add(id);
+}
+function isSerializerRefMarked(ctx, id) {
+  return ctx.marked.has(id);
+}
+function pushObjectFlag(ctx, flag, id) {
+  if (flag !== 0) {
+    markSerializerRef(ctx.base, id);
+    ctx.base.flags.push({
+      type: flag,
+      value: getRefParam(ctx, id)
+    });
+  }
+}
+function resolveFlags(ctx) {
+  let result = "";
+  for (let i = 0, current = ctx.flags, len = current.length; i < len; i++) {
+    const flag = current[i];
+    result += OBJECT_FLAG_CONSTRUCTOR[flag.type] + "(" + flag.value + "),";
+  }
+  return result;
+}
+function resolvePatches(ctx) {
+  const assignments = resolveAssignments(ctx.assignments);
+  const flags = resolveFlags(ctx);
+  if (assignments) {
+    if (flags) return assignments + flags;
+    return assignments;
+  }
+  return flags;
+}
+function createAssignment(ctx, source, value) {
+  ctx.assignments.push({
+    t: 0,
+    s: source,
+    k: void 0,
+    v: value
+  });
+}
+function createAddAssignment(ctx, ref, value) {
+  ctx.base.assignments.push({
+    t: 1,
+    s: getRefParam(ctx, ref),
+    k: void 0,
+    v: value
+  });
+}
+function createSetAssignment(ctx, ref, key, value) {
+  ctx.base.assignments.push({
+    t: 2,
+    s: getRefParam(ctx, ref),
+    k: key,
+    v: value
+  });
+}
+function createDeleteAssignment(ctx, ref, key) {
+  ctx.base.assignments.push({
+    t: 3,
+    s: getRefParam(ctx, ref),
+    k: key,
+    v: void 0
+  });
+}
+function createArrayAssign(ctx, ref, index, value) {
+  createAssignment(ctx.base, getRefParam(ctx, ref) + "[" + index + "]", value);
+}
+function createObjectAssign(ctx, ref, key, value) {
+  if (key === "__proto__") {
+    ctx.base.assignments.push({
+      t: 4,
+      s: getRefParam(ctx, ref),
+      k: value,
+      v: void 0
+    });
+    return;
+  }
+  createAssignment(ctx.base, getRefParam(ctx, ref) + "." + key, value);
+}
+function createSequenceAssign(ctx, ref, index, value) {
+  createAssignment(ctx.base, getRefParam(ctx, ref) + ".v[" + index + "]", value);
+}
+function getKeyKind(key) {
+  const first = key.charCodeAt(0);
+  if (first >= 48 && first <= 57) {
+    const check = Number(key);
+    return check >= 0 && check.toString() === key ? 2 : 0;
+  }
+  if (key === "Infinity") return 2;
+  return isValidIdentifier(key) ? 1 : 0;
+}
+function isIndexedValueInStack(ctx, node) {
+  return node.t === 4 && ctx.stack.includes(node.i);
+}
+function hasMarkedNode(ctx, node) {
+  if (Array.isArray(node)) {
+    for (let i = 0, len = node.length; i < len; i++) if (hasMarkedNode(ctx, node[i])) return true;
+    return false;
+  }
+  if (node == null || typeof node !== "object") return false;
+  const current = node;
+  if (current.t !== 4 && typeof current.i === "number" && isSerializerRefMarked(ctx, current.i)) return true;
+  for (const key in current) if (hasMarkedNode(ctx, current[key])) return true;
+  return false;
+}
+function assignIndexedValue(ctx, index, value) {
+  if (!ctx.base.assignAll && !isSerializerRefMarked(ctx.base, index)) return value;
+  return getRefParam(ctx, index) + "=" + value;
+}
+function serializeReference(node) {
+  return REFERENCES_KEY + '.get("' + node.s + '")';
+}
+function serializeArrayItem(ctx, id, item, index) {
+  if (item) {
+    if (isIndexedValueInStack(ctx.base, item)) {
+      markSerializerRef(ctx.base, id);
+      createArrayAssign(ctx, id, index, getRefParam(ctx, item.i));
+      return "";
+    }
+    return serialize$1(ctx, item);
+  }
+  return "";
+}
+function serializeArray(ctx, node) {
+  const id = node.i;
+  const list = node.a;
+  const len = list.length;
+  if (len > 0) {
+    ctx.base.stack.push(id);
+    let values = serializeArrayItem(ctx, id, list[0], 0);
+    let isHoley = values === "";
+    for (let i = 1, item; i < len; i++) {
+      item = serializeArrayItem(ctx, id, list[i], i);
+      values += "," + item;
+      isHoley = item === "";
+    }
+    ctx.base.stack.pop();
+    pushObjectFlag(ctx, node.o, node.i);
+    return "[" + values + (isHoley ? ",]" : "]");
+  }
+  return "[]";
+}
+function serializeProperty(ctx, source, key, val) {
+  if (typeof key === "string") {
+    const kind = getKeyKind(key);
+    if (isIndexedValueInStack(ctx.base, val)) {
+      const refParam = getRefParam(ctx, val.i);
+      markSerializerRef(ctx.base, source.i);
+      createKeyAssign(ctx, source.i, kind, key, refParam);
+      return "";
+    }
+    if (key !== "__proto__") return (kind === 0 ? '"' + key + '"' : key) + ":" + serialize$1(ctx, val);
+    return '["' + key + '"]:' + serialize$1(ctx, val);
+  }
+  return "[" + serialize$1(ctx, key) + "]:" + serialize$1(ctx, val);
+}
+function serializeProperties(ctx, source, record) {
+  const keys = record.k;
+  const len = keys.length;
+  if (len > 0) {
+    const values = record.v;
+    ctx.base.stack.push(source.i);
+    let result = serializeProperty(ctx, source, keys[0], values[0]);
+    for (let i = 1, item; i < len; i++) {
+      item = serializeProperty(ctx, source, keys[i], values[i]);
+      result += (item && result && ",") + item;
+    }
+    ctx.base.stack.pop();
+    return "{" + result + "}";
+  }
+  return "{}";
+}
+function serializeObject(ctx, node) {
+  pushObjectFlag(ctx, node.o, node.i);
+  return serializeProperties(ctx, node, node.p);
+}
+function serializeWithObjectAssign(ctx, source, value, serialized) {
+  const fields = serializeProperties(ctx, source, value);
+  if (fields !== "{}") return "Object.assign(" + serialized + "," + fields + ")";
+  return serialized;
+}
+function serializeStringKeyAssignment(ctx, source, mainAssignments, key, value) {
+  const base = ctx.base;
+  const serialized = serialize$1(ctx, value);
+  const parentAssignment = base.assignments;
+  if (!isIndexedValueInStack(base, value)) base.assignments = mainAssignments;
+  createKeyAssign(ctx, source.i, getKeyKind(key), key, serialized);
+  base.assignments = parentAssignment;
+}
+function createKeyAssign(ctx, ref, kind, key, value) {
+  if (kind === 1) createObjectAssign(ctx, ref, key, value);
+  else createArrayAssign(ctx, ref, kind === 2 ? key : '"' + key + '"', value);
+}
+function serializeAssignment(ctx, source, mainAssignments, key, value) {
+  if (typeof key === "string") serializeStringKeyAssignment(ctx, source, mainAssignments, key, value);
+  else {
+    const base = ctx.base;
+    const parent = base.stack;
+    base.stack = [];
+    const serialized = serialize$1(ctx, value);
+    base.stack = parent;
+    const parentAssignment = base.assignments;
+    base.assignments = mainAssignments;
+    createArrayAssign(ctx, source.i, serialize$1(ctx, key), serialized);
+    base.assignments = parentAssignment;
+  }
+}
+function serializeAssignments(ctx, source, node) {
+  const keys = node.k;
+  const len = keys.length;
+  if (len > 0) {
+    const mainAssignments = [];
+    const values = node.v;
+    ctx.base.stack.push(source.i);
+    for (let i = 0; i < len; i++) serializeAssignment(ctx, source, mainAssignments, keys[i], values[i]);
+    ctx.base.stack.pop();
+    return resolveAssignments(mainAssignments, false);
+  }
+}
+function serializeDictionary(ctx, node, init) {
+  if (node.p) {
+    const base = ctx.base;
+    if (base.features & 8 && !node.p.k.includes("__proto__")) init = serializeWithObjectAssign(ctx, node, node.p, init);
+    else {
+      markSerializerRef(base, node.i);
+      const assignments = serializeAssignments(ctx, node, node.p);
+      if (assignments) return "(" + assignIndexedValue(ctx, node.i, init) + "," + assignments + getRefParam(ctx, node.i) + ")";
+    }
+  }
+  return init;
+}
+function serializeNullConstructor(ctx, node) {
+  pushObjectFlag(ctx, node.o, node.i);
+  return serializeDictionary(ctx, node, NULL_CONSTRUCTOR);
+}
+function serializeDate(node) {
+  return 'new Date("' + serializeString(node.s) + '")';
+}
+function serializeTemporal(ctx, node) {
+  if (ctx.base.features & 64) return "Temporal." + TEMPORAL_TYPE_NAME[node.c] + '.from("' + serializeString(node.s) + '")';
+  throw new SerovalUnsupportedNodeError(node);
+}
+function serializeRegExp(ctx, node) {
+  if (ctx.base.features & 32) {
+    if (node.c.includes("\\x3C")) return 'new RegExp("' + node.c + '","' + node.m + '")';
+    return "/" + deserializeString(node.c) + "/" + node.m;
+  }
+  throw new SerovalUnsupportedNodeError(node);
+}
+function serializeSetItem(ctx, id, item) {
+  const base = ctx.base;
+  if (isIndexedValueInStack(base, item)) {
+    markSerializerRef(base, id);
+    createAddAssignment(ctx, id, getRefParam(ctx, item.i));
+    return "";
+  }
+  return serialize$1(ctx, item);
+}
+function serializeSet(ctx, node) {
+  let serialized = SET_CONSTRUCTOR;
+  const items = node.a;
+  const size = items.length;
+  const id = node.i;
+  if (size > 0) {
+    ctx.base.stack.push(id);
+    let result = serializeSetItem(ctx, id, items[0]);
+    for (let i = 1, item; i < size; i++) {
+      item = serializeSetItem(ctx, id, items[i]);
+      result += (item && result && ",") + item;
+    }
+    ctx.base.stack.pop();
+    if (result) serialized += "([" + result + "])";
+  }
+  return serialized;
+}
+function serializeMapEntry(ctx, id, key, val, getSentinel) {
+  const base = ctx.base;
+  if (isIndexedValueInStack(base, key)) {
+    const keyRef = getRefParam(ctx, key.i);
+    markSerializerRef(base, id);
+    if (isIndexedValueInStack(base, val)) {
+      createSetAssignment(ctx, id, keyRef, getRefParam(ctx, val.i));
+      return "";
+    }
+    if (val.t !== 4 && val.i != null && hasMarkedNode(base, val)) {
+      markSerializerRef(base, val.i);
+      const sentinel = getSentinel();
+      const serialized = "(" + serialize$1(ctx, val) + ",[" + sentinel + "," + sentinel + "])";
+      createSetAssignment(ctx, id, keyRef, getRefParam(ctx, val.i));
+      createDeleteAssignment(ctx, id, sentinel);
+      return serialized;
+    }
+    const parent = base.stack;
+    base.stack = [];
+    createSetAssignment(ctx, id, keyRef, serialize$1(ctx, val));
+    base.stack = parent;
+    return "";
+  }
+  if (isIndexedValueInStack(base, val)) {
+    const valueRef = getRefParam(ctx, val.i);
+    markSerializerRef(base, id);
+    if (key.t !== 4 && key.i != null && hasMarkedNode(base, key)) {
+      markSerializerRef(base, key.i);
+      const sentinel = getSentinel();
+      const serialized = "(" + serialize$1(ctx, key) + ",[" + sentinel + "," + sentinel + "])";
+      createSetAssignment(ctx, id, getRefParam(ctx, key.i), valueRef);
+      createDeleteAssignment(ctx, id, sentinel);
+      return serialized;
+    }
+    const parent = base.stack;
+    base.stack = [];
+    createSetAssignment(ctx, id, serialize$1(ctx, key), valueRef);
+    base.stack = parent;
+    return "";
+  }
+  return "[" + serialize$1(ctx, key) + "," + serialize$1(ctx, val) + "]";
+}
+function serializeMap(ctx, node) {
+  let serialized = MAP_CONSTRUCTOR;
+  const keys = node.e.k;
+  const size = keys.length;
+  const id = node.i;
+  const sentinel = node.f;
+  let sentinelRef;
+  const getSentinel = () => {
+    if (sentinelRef == null) {
+      sentinelRef = getRefParam(ctx, sentinel.i);
+      if (ctx.mode === 1) ctx.state.sentinels.add(ctx.state.valid.get(sentinel.i));
+    }
+    return sentinelRef;
+  };
+  const base = ctx.base;
+  if (size > 0) {
+    const vals = node.e.v;
+    base.stack.push(id);
+    let result = serializeMapEntry(ctx, id, keys[0], vals[0], getSentinel);
+    for (let i = 1, item; i < size; i++) {
+      item = serializeMapEntry(ctx, id, keys[i], vals[i], getSentinel);
+      result += (item && result && ",") + item;
+    }
+    base.stack.pop();
+    if (result) serialized += "([" + result + "])";
+  }
+  if (ctx.mode === 2 && sentinel.t === 26) {
+    markSerializerRef(base, sentinel.i);
+    serialized = "(" + serialize$1(ctx, sentinel) + "," + serialized + ")";
+  }
+  return serialized;
+}
+function serializeArrayBuffer(ctx, node) {
+  return getConstructor(ctx, node.f) + '("' + node.s + '")';
+}
+function serializeView(ctx, node) {
+  return "new " + (node.t === 20 ? "DataView" : node.c) + "(" + serialize$1(ctx, node.f) + "," + +node.b + "," + +node.l + ")";
+}
+function serializeAggregateError(ctx, node) {
+  const id = node.i;
+  ctx.base.stack.push(id);
+  const serialized = serializeDictionary(ctx, node, 'new AggregateError([],"' + node.m + '")');
+  ctx.base.stack.pop();
+  return serialized;
+}
+function serializeError(ctx, node) {
+  return serializeDictionary(ctx, node, "new " + ERROR_CONSTRUCTOR_STRING[node.s] + '("' + node.m + '")');
+}
+function serializePromise(ctx, node) {
+  let serialized;
+  const fulfilled = node.f;
+  const id = node.i;
+  const promiseConstructor = node.s ? PROMISE_RESOLVE : PROMISE_REJECT;
+  const base = ctx.base;
+  if (isIndexedValueInStack(base, fulfilled)) {
+    const ref = getRefParam(ctx, fulfilled.i);
+    serialized = promiseConstructor + (node.s ? "().then(" + createFunction([], ref) + ")" : "().catch(" + createEffectfulFunction([], "throw " + ref) + ")");
+  } else {
+    base.stack.push(id);
+    const result = serialize$1(ctx, fulfilled);
+    base.stack.pop();
+    serialized = promiseConstructor + "(" + result + ")";
+  }
+  return serialized;
+}
+function serializeBoxed(ctx, node) {
+  return "Object(" + serialize$1(ctx, node.f) + ")";
+}
+function getConstructor(ctx, node) {
+  const current = serialize$1(ctx, node);
+  return node.t === 4 ? current : "(" + current + ")";
+}
+function serializePromiseConstructor(ctx, node) {
+  if (ctx.mode === 1) throw new SerovalUnsupportedNodeError(node);
+  return "(" + assignIndexedValue(ctx, node.s, getConstructor(ctx, node.f) + "()") + ").p";
+}
+function serializePromiseResult(ctx, node) {
+  if (ctx.mode === 1) throw new SerovalUnsupportedNodeError(node);
+  return getConstructor(ctx, node.a[0]) + "(" + getRefParam(ctx, node.i) + "," + serialize$1(ctx, node.a[1]) + ")";
+}
+function serializePlugin(ctx, node) {
+  const currentPlugins = ctx.base.plugins;
+  if (currentPlugins) for (let i = 0, len = currentPlugins.length; i < len; i++) {
+    const plugin = currentPlugins[i];
+    if (plugin.tag === node.c) return plugin.serialize(node.s, { serialize: (current) => serialize$1(ctx, current) }, { id: node.i });
+  }
+  throw new SerovalMissingPluginError(node.c);
+}
+function serializeIteratorFactory(ctx, node) {
+  let result = "";
+  let initialized = false;
+  if (node.f.t !== 4) {
+    markSerializerRef(ctx.base, node.f.i);
+    result = "(" + serialize$1(ctx, node.f) + ",";
+    initialized = true;
+  }
+  result += assignIndexedValue(ctx, node.i, "(" + SERIALIZED_ITERATOR_CONSTRUCTOR + ")(" + getRefParam(ctx, node.f.i) + ")");
+  if (initialized) result += ")";
+  return result;
+}
+function serializeIteratorFactoryInstance(ctx, node) {
+  return getConstructor(ctx, node.a[0]) + "(" + serialize$1(ctx, node.a[1]) + ")";
+}
+function serializeAsyncIteratorFactory(ctx, node) {
+  const promise = node.a[0];
+  const symbol = node.a[1];
+  const base = ctx.base;
+  let result = "";
+  if (promise.t !== 4) {
+    markSerializerRef(base, promise.i);
+    result += "(" + serialize$1(ctx, promise);
+  }
+  if (symbol.t !== 4) {
+    markSerializerRef(base, symbol.i);
+    result += (result ? "," : "(") + serialize$1(ctx, symbol);
+  }
+  if (result) result += ",";
+  const iterator = assignIndexedValue(ctx, node.i, "(" + SERIALIZED_ASYNC_ITERATOR_CONSTRUCTOR + ")(" + getRefParam(ctx, symbol.i) + "," + getRefParam(ctx, promise.i) + ")");
+  if (result) return result + iterator + ")";
+  return iterator;
+}
+function serializeStreamConstructor(ctx, node) {
+  const result = assignIndexedValue(ctx, node.i, getConstructor(ctx, node.f) + (node.l === 1 ? "(1)" : "()"));
+  const len = node.a.length;
+  if (len) {
+    let values = serialize$1(ctx, node.a[0]);
+    for (let i = 1; i < len; i++) values += "," + serialize$1(ctx, node.a[i]);
+    return "(" + result + "," + values + "," + getRefParam(ctx, node.i) + ")";
+  }
+  return result;
+}
+function serializeStreamCall(ctx, node, method) {
+  return getRefParam(ctx, node.i) + "." + method + "(" + serialize$1(ctx, node.f) + ")";
+}
+function serializeSequenceItem(ctx, id, index, item) {
+  const base = ctx.base;
+  if (isIndexedValueInStack(base, item)) {
+    markSerializerRef(base, id);
+    createSequenceAssign(ctx, id, index, getRefParam(ctx, item.i));
+    return "";
+  }
+  return serialize$1(ctx, item);
+}
+function serializeSequence(ctx, node) {
+  const items = node.a;
+  const size = items.length;
+  const id = node.i;
+  if (size > 0) {
+    ctx.base.stack.push(id);
+    let result = serializeSequenceItem(ctx, id, 0, items[0]);
+    for (let i = 1, item; i < size; i++) {
+      item = serializeSequenceItem(ctx, id, i, items[i]);
+      result += (item && result && ",") + item;
+    }
+    ctx.base.stack.pop();
+    if (result) return "{__SEROVAL_SEQUENCE__:!0,v:[" + result + "],t:" + +node.s + ",d:" + +node.l + "}";
+  }
+  return "{__SEROVAL_SEQUENCE__:!0,v:[],t:-1,d:0}";
+}
+function serializeAssignable(ctx, node) {
+  switch (node.t) {
+    case 17:
+      return SYMBOL_STRING[node.s];
+    case 18:
+      return serializeReference(node);
+    case 9:
+      return serializeArray(ctx, node);
+    case 10:
+      return serializeObject(ctx, node);
+    case 11:
+      return serializeNullConstructor(ctx, node);
+    case 5:
+      return serializeDate(node);
+    case 6:
+      return serializeRegExp(ctx, node);
+    case 7:
+      return serializeSet(ctx, node);
+    case 8:
+      return serializeMap(ctx, node);
+    case 19:
+      return serializeArrayBuffer(ctx, node);
+    case 16:
+    case 15:
+    case 20:
+      return serializeView(ctx, node);
+    case 14:
+      return serializeAggregateError(ctx, node);
+    case 13:
+      return serializeError(ctx, node);
+    case 12:
+      return serializePromise(ctx, node);
+    case 21:
+      return serializeBoxed(ctx, node);
+    case 22:
+      return serializePromiseConstructor(ctx, node);
+    case 25:
+      return serializePlugin(ctx, node);
+    case 26:
+      return SPECIAL_REF_STRING[node.s];
+    case 35:
+      return serializeSequence(ctx, node);
+    case 36:
+      return serializeTemporal(ctx, node);
+    default:
+      throw new SerovalUnsupportedNodeError(node);
+  }
+}
+function serialize$1(ctx, node) {
+  switch (node.t) {
+    case 2:
+      return CONSTANT_STRING[node.s];
+    case 0:
+      return "" + node.s;
+    case 1:
+      return '"' + node.s + '"';
+    case 3:
+      return node.s + "n";
+    case 4:
+      return getRefParam(ctx, node.i);
+    case 23:
+    case 24:
+      return serializePromiseResult(ctx, node);
+    case 27:
+      return serializeIteratorFactory(ctx, node);
+    case 28:
+    case 30:
+      return serializeIteratorFactoryInstance(ctx, node);
+    case 29:
+      return serializeAsyncIteratorFactory(ctx, node);
+    case 31:
+      return serializeStreamConstructor(ctx, node);
+    case 32:
+      return serializeStreamCall(ctx, node, "next");
+    case 33:
+      return serializeStreamCall(ctx, node, "throw");
+    case 34:
+      return serializeStreamCall(ctx, node, "return");
+    default:
+      return assignIndexedValue(ctx, node.i, serializeAssignable(ctx, node));
+  }
+}
+function serializeCross(ctx, tree) {
+  const result = serialize$1(ctx, tree);
+  const id = tree.i;
+  if (id == null) return result;
+  const patches = resolvePatches(ctx.base);
+  const ref = getRefParam(ctx, id);
+  let body = result;
+  if (patches) {
+    if (!ctx.base.assignAll && !result.startsWith(ref + "=")) body = ref + "=" + result;
+    body = "(" + body + "," + patches + ref + ")";
+  }
+  const scopeId = ctx.state.scopeId;
+  if (scopeId == null) {
+    if (tree.t === 10 && !patches) return "(" + body + ")";
+    return body;
+  }
+  return "(" + createFunction(["$R"], body) + ')($R["' + serializeString(scopeId) + '"])';
+}
+function wrapSerializationError(error) {
+  return error instanceof SerovalSerializationError ? error : new SerovalSerializationError(error);
+}
+function serializeTopCross(ctx, tree) {
+  try {
+    return serializeCross(ctx, tree);
+  } catch (error) {
+    throw wrapSerializationError(error);
+  }
+}
+function parseItems(ctx, depth, current) {
+  assertArrayHoles(current);
+  const len = current.length;
+  const nodes = new Array(len);
+  for (let i = 0; i < len; i++) if (i in current) nodes[i] = parseSOS(ctx, depth, current[i]);
+  else nodes[i] = 0;
+  return nodes;
+}
+function parseArray(ctx, depth, id, current) {
+  return createArrayNode(id, current, parseItems(ctx, depth, current));
+}
+function parseProperties(ctx, depth, properties) {
+  const keys = Object.keys(properties);
+  const len = keys.length;
+  const keyNodes = new Array(len);
+  const valueNodes = new Array(len);
+  for (let i = 0, key; i < len; i++) {
+    key = keys[i];
+    keyNodes[i] = serializeString(key);
+    valueNodes[i] = parseSOS(ctx, depth, properties[key]);
+  }
+  if (SYM_ITERATOR in properties) {
+    keyNodes.push(parseWellKnownSymbol(ctx.base, SYM_ITERATOR));
+    valueNodes.push(createIteratorFactoryInstanceNode(28, parseIteratorFactory(ctx.base), parseSOS(ctx, depth, createSequenceFromIterable(properties))));
+  }
+  if (SYM_ASYNC_ITERATOR in properties) {
+    keyNodes.push(parseWellKnownSymbol(ctx.base, SYM_ASYNC_ITERATOR));
+    valueNodes.push(createIteratorFactoryInstanceNode(30, parseAsyncIteratorFactory(ctx.base), parseAsyncIterable(ctx, depth, properties)));
+  }
+  if (SYM_TO_STRING_TAG in properties) {
+    keyNodes.push(parseWellKnownSymbol(ctx.base, SYM_TO_STRING_TAG));
+    valueNodes.push(createStringNode(properties[SYM_TO_STRING_TAG]));
+  }
+  if (SYM_IS_CONCAT_SPREADABLE in properties) {
+    keyNodes.push(parseWellKnownSymbol(ctx.base, SYM_IS_CONCAT_SPREADABLE));
+    valueNodes.push(properties[SYM_IS_CONCAT_SPREADABLE] ? TRUE_NODE : FALSE_NODE);
+  }
+  return {
+    k: keyNodes,
+    v: valueNodes
+  };
+}
+function parseAsyncIterable(ctx, depth, current) {
+  if (ctx.type !== 2) throw new SerovalUnsupportedTypeError(current);
+  const id = createIndexForValue(ctx.base, {});
+  const result = createStreamConstructorNode(id, parseSpecialReference(ctx.base, 4), []);
+  ctx.state.iterable(ctx, depth, id, current);
+  return result;
+}
+function parsePlainObject(ctx, depth, id, current, empty) {
+  return createObjectNode(id, current, empty, parseProperties(ctx, depth, current));
+}
+function parseBoxed(ctx, depth, id, current) {
+  return createBoxedNode(id, parseSOS(ctx, depth, current.valueOf()));
+}
+function parseView(ctx, depth, type, id, current) {
+  const view = getArrayBufferView(ctx.base, readArrayBufferView(current, type === 20));
+  return createViewNode(type, id, current, view, parseSOS(ctx, depth, view.buffer));
+}
+function parseError(ctx, depth, type, id, current) {
+  const options = getErrorOptions(current, ctx.base.features);
+  return createErrorNode(type, id, current, options ? parseProperties(ctx, depth, options) : void 0);
+}
+function parseMap(ctx, depth, id, current) {
+  const sentinel = parseMapSentinel(ctx.base);
+  const keyNodes = new Array(current.size);
+  const valueNodes = new Array(current.size);
+  let i = 0;
+  for (const [key, value] of current.entries()) {
+    keyNodes[i] = parseSOS(ctx, depth, key);
+    valueNodes[i] = parseSOS(ctx, depth, value);
+    i++;
+  }
+  return createMapNode(id, sentinel, keyNodes, valueNodes);
+}
+function parseSet(ctx, depth, id, current) {
+  const items = new Array(current.size);
+  let i = 0;
+  for (const item of current.keys()) items[i++] = parseSOS(ctx, depth, item);
+  return createSetNode(id, items);
+}
+function parseEndedStream(ctx, depth, id, current) {
+  const events = current.endedEvents();
+  if (!events) throw new SerovalUnsupportedTypeError(current);
+  const values = events.values;
+  const last = values.length - 1;
+  const sequence = new Array(values.length);
+  if (last >= 0) markParserRef(ctx.base, id);
+  for (let i = 0; i <= last; i++) sequence[i] = createStreamEventNode(i < last ? 32 : events.success ? 34 : 33, id, parseSOS(ctx, depth, values[i]));
+  return sequence;
+}
+function parseStream(ctx, depth, id, current) {
+  const reference = parseSpecialReference(ctx.base, 4);
+  if (ctx.type === 2) {
+    const result = createStreamConstructorNode(id, reference, []);
+    ctx.state.stream(ctx, depth, id, current);
+    return result;
+  }
+  return createStreamConstructorNode(id, reference, parseEndedStream(ctx, depth, id, current));
+}
+function parseLiveStream(ctx, depth, id, current) {
+  if (ctx.type !== 2) throw new SerovalUnsupportedTypeError(current);
+  const result = createStreamConstructorNode(id, parseSpecialReference(ctx.base, 4), [], 1);
+  ctx.state.live(ctx, depth, id, current);
+  return result;
+}
+function parsePromise(ctx, depth, id, current) {
+  if (ctx.type !== 2) throw new SerovalUnsupportedTypeError(current);
+  const resolver = createIndexForValue(ctx.base, {});
+  ctx.state.promise(ctx, resolver, depth, current);
+  return createPromiseConstructorNode(ctx.base, id, resolver);
+}
+function parsePluginSync(ctx, depth, id, current, currentPlugins) {
+  for (let i = 0, len = currentPlugins.length; i < len; i++) {
+    const plugin = currentPlugins[i];
+    if (plugin.parse.sync && plugin.test(current)) return createPluginNode(id, plugin.tag, plugin.parse.sync(current, { parse: (value) => parseSOS(ctx, depth, value) }, { id }));
+  }
+}
+function parsePlugin(ctx, depth, id, current, currentPlugins) {
+  if (currentPlugins) return ctx.type === 1 ? parsePluginSync(ctx, depth, id, current, currentPlugins) : ctx.state.plugin(ctx, depth, id, current, currentPlugins);
+}
+function parseSequence(ctx, depth, id, current) {
+  const len = current.v.length;
+  const nodes = new Array(len);
+  for (let i = 0; i < len; i++) nodes[i] = parseSOS(ctx, depth, current.v[i]);
+  return createSequenceNode(id, nodes, current.t, current.d);
+}
+function parseObjectPhase2(ctx, depth, id, current, currentClass) {
+  if (currentClass === Object) return parsePlainObject(ctx, depth, id, current, false);
+  switch (getObjectKind(current, currentClass, ctx.base.features)) {
+    case 2:
+      return parsePlainObject(ctx, depth, id, current, true);
+    case 3:
+      return createDateNode(id, current);
+    case 4:
+      return parseError(ctx, depth, 13, id, current);
+    case 5:
+      return parseError(ctx, depth, 14, id, current);
+    case 6:
+      return parseBoxed(ctx, depth, id, current);
+    case 7:
+      return createArrayBufferNode(ctx.base, id, current);
+    case 8:
+      return parseView(ctx, depth, 15, id, current);
+    case 9:
+      return parseView(ctx, depth, 16, id, current);
+    case 10:
+      return parseView(ctx, depth, 20, id, current);
+    case 11:
+      return parseMap(ctx, depth, id, current);
+    case 12:
+      return parseSet(ctx, depth, id, current);
+    case 13:
+      return parsePromise(ctx, depth, id, current);
+    case 14:
+      return createRegExpNode(id, current);
+    case 15:
+      return createTemporalNode(id, getTemporalType(currentClass), currentClass, current);
+    case 16:
+      return parsePlainObject(ctx, depth, id, current, !!currentClass);
+    default:
+      throw new SerovalUnsupportedTypeError(current);
+  }
+}
+function parseObject(ctx, depth, id, current) {
+  if (Array.isArray(current)) return parseArray(ctx, depth, id, current);
+  if (isLiveStream(current)) return parseLiveStream(ctx, depth, id, current);
+  if (current instanceof Stream) return parseStream(ctx, depth, id, current);
+  if (isSequence(current)) return parseSequence(ctx, depth, id, current);
+  const currentClass = getObjectClass(current);
+  if (currentClass === OpaqueReference) return parseSOS(ctx, depth, current.replacement);
+  const parsed = parsePlugin(ctx, depth, id, current, getObjectPlugins(ctx.base, current, currentClass));
+  if (parsed) return parsed;
+  return parseObjectPhase2(ctx, depth, id, current, currentClass);
+}
+function parseFunction(ctx, depth, current) {
+  const ref = getReferenceNode(ctx.base, current);
+  if (typeof ref !== "number") return ref;
+  const plugin = parsePlugin(ctx, depth, ref, current, ctx.base.plugins);
+  if (plugin) return plugin;
+  throw new SerovalUnsupportedTypeError(current);
+}
+function parseSOS(ctx, depth, current) {
+  if (depth >= ctx.base.depthLimit) throw new SerovalDepthLimitError(ctx.base.depthLimit);
+  switch (typeof current) {
+    case "boolean":
+      return current ? TRUE_NODE : FALSE_NODE;
+    case "undefined":
+      return UNDEFINED_NODE;
+    case "string":
+      return createStringNode(current);
+    case "number":
+      return createNumberNode(current);
+    case "bigint":
+      return createBigIntNode(current);
+    case "object":
+      if (current) {
+        const ref = getReferenceNode(ctx.base, current);
+        return typeof ref === "number" ? parseObject(ctx, depth + 1, ref, current) : ref;
+      }
+      return NULL_NODE;
+    case "symbol":
+      return parseWellKnownSymbol(ctx.base, current);
+    case "function":
+      return parseFunction(ctx, depth, current);
+    default:
+      throw new SerovalUnsupportedTypeError(current);
+  }
+}
+function createStreamParsePluginContext(ctx, depth) {
+  const state = ctx.state;
+  function parse(current) {
+    state.parsing++;
+    try {
+      return parseSOS(ctx, depth, current);
+    } finally {
+      state.parsing--;
+      if (!state.alive) releaseParserValues(ctx);
+    }
+  }
+  return {
+    parse,
+    parseStreamSource(current) {
+      state.parsing++;
+      try {
+        if (depth >= ctx.base.depthLimit) throw new SerovalDepthLimitError(ctx.base.depthLimit);
+        const id = createIndexForValue(ctx.base, {});
+        const node = createStreamConstructorNode(id, parseSpecialReference(ctx.base, 4), [], 1);
+        iterateAsync(ctx, depth + 1, id, current, true);
+        return node;
+      } finally {
+        state.parsing--;
+        if (!state.alive) releaseParserValues(ctx);
+      }
+    },
+    parseWithError(current) {
+      try {
+        return parse(current);
+      } catch (error) {
+        stopStreamParse(ctx, 1, error);
+        return;
+      }
+    },
+    isAlive: () => state.alive,
+    pushPendingState: () => {
+      pushPendingState(ctx);
+    },
+    popPendingState: () => {
+      popPendingState(ctx);
+    },
+    onParse(node) {
+      if (state.alive) {
+        state.queue.push({
+          node,
+          initial: false,
+          accept: void 0,
+          refs: ctx.base.refs.size
+        });
+        drainOutput(ctx);
+      }
+    },
+    onError(error) {
+      stopStreamParse(ctx, 1, error);
+    },
+    addCleanup(callback) {
+      addCleanup(ctx, callback);
+    }
+  };
+}
+function getStreamParsePluginContext(ctx, depth) {
+  const contexts = ctx.state.pluginContexts;
+  return contexts[depth] ?? (contexts[depth] = createStreamParsePluginContext(ctx, depth));
+}
+function addCleanup(ctx, callback) {
+  if (ctx.state.alive) ctx.state.cleanups.push(callback);
+  else callback();
+}
+function parsePluginStream(ctx, depth, id, current, currentPlugins) {
+  for (let i = 0, len = currentPlugins.length; i < len; i++) {
+    const plugin = currentPlugins[i];
+    if (plugin.parse.stream && plugin.test(current)) return createPluginNode(id, plugin.tag, plugin.parse.stream(current, getStreamParsePluginContext(ctx, depth), { id }));
+  }
+}
+function streamListener(ctx, depth, id, subscription) {
+  const handle = (type, terminal) => (value, accept) => {
+    let failure = void 0;
+    if (ctx.state.alive) try {
+      failure = parseEvent(ctx, depth, value, createStreamEventNode.bind(null, type, id), accept);
+    } catch (error) {
+      if (!subscription?.active) throw error;
+      subscription.failure ?? (subscription.failure = { value: error });
+      failure = error;
+    }
+    if (terminal && !accept) popPendingState(ctx);
+    return failure;
+  };
+  return {
+    next: handle(32, false),
+    throw: handle(33, true),
+    return: handle(34, true),
+    done() {
+      popPendingState(ctx);
+    },
+    error(reason) {
+      if (ctx.state.alive) stopStreamParse(ctx, 1, reason);
+    }
+  };
+}
+function subscribeStream(ctx, depth, id, current) {
+  pushPendingState(ctx);
+  const subscription = {
+    active: true,
+    failure: void 0
+  };
+  let cleanup;
+  try {
+    cleanup = current.on(streamListener(ctx, depth, id, subscription));
+  } finally {
+    subscription.active = false;
+  }
+  try {
+    addCleanup(ctx, cleanup);
+  } catch (error) {
+    subscription.failure ?? (subscription.failure = { value: error });
+  }
+  const failure = subscription.failure;
+  subscription.failure = void 0;
+  if (failure) throw failure.value;
+}
+function consumeLiveStream(ctx, depth, id, current) {
+  const cancel = current.pump(streamListener(ctx, depth, id));
+  pushPendingState(ctx);
+  addCleanup(ctx, () => {
+    cancel(ctx.state.reason);
+  });
+}
+function wrapPromiseResult(ctx, type, id, node) {
+  return createSerovalNode(type, id, void 0, void 0, void 0, void 0, void 0, [parseSpecialReference(ctx.base, type === 23 ? 2 : 3), node]);
+}
+function handlePromise(type, id, depth, data) {
+  if (this.state.alive) parseEvent(this, depth, data, wrapPromiseResult.bind(null, this, type, id), void 0);
+  popPendingState(this);
+}
+function watchPromise(ctx, resolver, depth, current) {
+  pushPendingState(ctx);
+  let settled = false;
+  current.then((data) => {
+    if (!settled) {
+      settled = true;
+      handlePromise.call(ctx, 23, resolver, depth, data);
+    }
+  }, (data) => {
+    if (!settled) {
+      settled = true;
+      handlePromise.call(ctx, 24, resolver, depth, data);
+    }
+  });
+}
+function returnIterator(iterator) {
+  Promise.resolve().then(() => iterator.return?.()).catch(() => {
+  });
+}
+function iterateAsync(ctx, depth, id, current, forwardReason) {
+  const iterator = current[SYM_ASYNC_ITERATOR]();
+  const listener = streamListener(ctx, depth, id);
+  let active = true;
+  function stop() {
+    if (active) {
+      active = false;
+      if (forwardReason) try {
+        Promise.resolve(iterator.return?.(ctx.state.reason)).catch(() => {
+        });
+      } catch {
+      }
+      else returnIterator(iterator);
+    }
+  }
+  function pull() {
+    if (active) iterator.next().then((result) => {
+      if (active) {
+        if (result.done) {
+          active = false;
+          listener.return(result.value, void 0);
+        } else if (listener.next(result.value, pull) !== void 0) {
+          stop();
+          listener.done();
+        }
+      }
+    }, (error) => {
+      if (active) {
+        active = false;
+        listener.throw(error, void 0);
+      }
+    });
+  }
+  pushPendingState(ctx);
+  addCleanup(ctx, stop);
+  pull();
+}
+function createStreamParserState(options) {
+  return {
+    alive: true,
+    pending: 0,
+    parsing: 0,
+    queue: [],
+    head: 0,
+    writing: false,
+    inFlight: void 0,
+    reason: void 0,
+    starting: false,
+    onParse: options.onParse,
+    onError: options.onError,
+    onDone: options.onDone,
+    cleanups: [],
+    pluginContexts: [],
+    stream: subscribeStream,
+    live: consumeLiveStream,
+    promise: watchPromise,
+    iterable: iterateAsync,
+    plugin: parsePluginStream
+  };
+}
+function createStreamParserContext(options) {
+  return {
+    type: 2,
+    base: createBaseParserContext(options),
+    state: createStreamParserState(options)
+  };
+}
+function pushPendingState(ctx) {
+  if (ctx.state.alive) ctx.state.pending++;
+}
+function popPendingState(ctx) {
+  if (ctx.state.alive) {
+    ctx.state.pending--;
+    checkStreamParse(ctx);
+  }
+}
+function parseEvent(ctx, depth, value, wrap, accept) {
+  const state = ctx.state;
+  const record = {
+    node: void 0,
+    initial: false,
+    accept,
+    refs: ctx.base.refs.size
+  };
+  let failure;
+  state.queue.push(record);
+  state.parsing++;
+  try {
+    record.node = wrap(parseSOS(ctx, depth, value));
+  } catch (error) {
+    failure = { value: error };
+  } finally {
+    state.parsing--;
+    if (!state.alive) releaseParserValues(ctx);
+  }
+  if (failure) stopStreamParse(ctx, 1, failure.value);
+  else drainOutput(ctx);
+  return failure?.value;
+}
+function takeRecord(state) {
+  const record = state.queue[state.head];
+  state.queue[state.head++] = void 0;
+  if (state.head === state.queue.length) {
+    state.queue.length = 0;
+    state.head = 0;
+  } else if (state.head > 1024 && state.head * 2 > state.queue.length) {
+    state.queue.splice(0, state.head);
+    state.head = 0;
+  }
+  return record;
+}
+function drainOutput(ctx) {
+  const state = ctx.state;
+  if (state.writing || state.parsing > 0) return;
+  while (state.alive && state.head < state.queue.length) {
+    const record = takeRecord(state);
+    if (!record.node) continue;
+    let pending;
+    state.writing = true;
+    state.inFlight = record;
+    state.parsing++;
+    try {
+      if (!state.onParse) throw new Error("Stream output callback is unavailable");
+      const result = state.onParse(record.node, record.initial);
+      if (result !== null && (typeof result === "object" || typeof result === "function")) {
+        const then = Reflect.get(result, "then");
+        if (typeof then === "function") pending = new Promise((resolve, reject) => {
+          Reflect.apply(then, result, [resolve, reject]);
+        });
+      }
+    } catch (error) {
+      releaseRecord(record);
+      stopStreamParse(ctx, 1, error);
+      return;
+    } finally {
+      state.parsing--;
+      if (!state.alive) releaseParserValues(ctx);
+    }
+    record.node = void 0;
+    if (pending) {
+      if (!state.alive) releaseRecord(record);
+      pending.then(() => {
+        state.writing = false;
+        state.inFlight = void 0;
+        if (state.alive) {
+          const accept2 = record.accept;
+          releaseRecord(record);
+          accept2?.();
+          drainOutput(ctx);
+        }
+      }, (error) => {
+        state.writing = false;
+        state.inFlight = void 0;
+        releaseRecord(record);
+        stopStreamParse(ctx, 1, error);
+      });
       return;
     }
-    r.onSerialize(u, s);
-  }, onError: r.onError, onDone: r.onDone });
-  return et(n, e), Sr.bind(null, n);
+    if (!state.alive) {
+      releaseRecord(record);
+      return;
+    }
+    state.writing = false;
+    state.inFlight = void 0;
+    const accept = record.accept;
+    releaseRecord(record);
+    accept?.();
+  }
+  checkStreamParse(ctx);
 }
-function iu(e, r) {
-  let t = A(r.plugins), n = Jr({ plugins: t, refs: r.refs, disabledFeatures: r.disabledFeatures, depthLimit: r.depthLimit, onParse: r.onParse, onError: r.onError, onDone: r.onDone });
-  return et(n, e), Sr.bind(null, n);
+function checkStreamParse(ctx) {
+  const state = ctx.state;
+  if (state.alive && state.parsing === 0 && state.pending <= 0 && state.head === state.queue.length && !state.writing) stopStreamParse(ctx, 0);
 }
-function Pu(e, r = {}) {
-  var i;
-  let t = A(r.plugins), n = r.disabledFeatures || 0, a = (i = e.f) != null ? i : 63, s = Lt({ plugins: t, markedRefs: e.m, features: a & ~n, disabledFeatures: n });
-  return sr(s, e.t);
+function startStreamParse(ctx, current) {
+  const state = ctx.state;
+  let parsed;
+  let failure;
+  const refs = ctx.base.refs;
+  const size = refs.size;
+  state.starting = true;
+  try {
+    state.parsing++;
+    try {
+      parsed = parseSOS(ctx, 0, current);
+    } catch (error) {
+      failure = { value: error };
+    } finally {
+      state.parsing--;
+      if (!state.alive) releaseParserValues(ctx);
+    }
+    if (failure) {
+      rollbackRefs(refs, size);
+      if (state.alive) stopStreamParse(ctx, 1, failure.value);
+      else throw failure.value;
+    } else if (parsed && state.alive) {
+      state.queue.unshift({
+        node: parsed,
+        initial: true,
+        accept: void 0,
+        refs: size
+      });
+      drainOutput(ctx);
+    }
+  } finally {
+    state.starting = false;
+  }
+}
+function runCleanups(state) {
+  const cleanups = state.cleanups;
+  let failure;
+  state.cleanups = [];
+  for (const record of state.queue) if (record) releaseRecord(record);
+  state.queue.length = 0;
+  state.head = 0;
+  if (state.inFlight) releaseRecord(state.inFlight);
+  state.inFlight = void 0;
+  for (let i = 0, len = cleanups.length; i < len; i++) try {
+    cleanups[i]();
+  } catch (error) {
+    failure ?? (failure = { value: error });
+  }
+  if (failure) throw failure.value;
+}
+function releaseRecord(record) {
+  record.node = void 0;
+  record.accept = void 0;
+}
+function releaseParserValues(ctx) {
+  ctx.base.refs = /* @__PURE__ */ new Map();
+  ctx.base.marked.clear();
+  ctx.base.plugins = void 0;
+  ctx.base.plainObjectPlugins = void 0;
+  ctx.state.pluginContexts = [];
+  if (ctx.state.parsing === 0) ctx.state.reason = void 0;
+}
+function stopStreamParse(ctx, mode, reason) {
+  const state = ctx.state;
+  if (state.alive) {
+    state.alive = false;
+    const unsent = state.queue[state.head];
+    if (mode !== 0 && unsent) rollbackRefs(ctx.base.refs, unsent.refs);
+    const onError = state.onError;
+    const onDone = state.onDone;
+    if (mode === 1 && !onError && !(reason instanceof SerovalParserError)) reason = new SerovalParserError(reason);
+    state.reason = reason;
+    state.onParse = void 0;
+    state.onError = void 0;
+    state.onDone = void 0;
+    state.writing = false;
+    state.parsing++;
+    let failure;
+    try {
+      if (mode === 1) {
+        if (onError) onError(reason);
+        else if (state.starting) throw reason;
+      } else if (mode === 0) onDone?.();
+    } catch (error) {
+      failure = { value: error };
+    }
+    try {
+      runCleanups(state);
+    } catch (error) {
+      failure ?? (failure = { value: error });
+    } finally {
+      state.parsing--;
+      releaseParserValues(ctx);
+      state.pending = 0;
+    }
+    if (failure) throw failure.value;
+  }
+}
+function destroyStreamParse(ctx, reason) {
+  stopStreamParse(ctx, 2, reason);
+}
+async function toCrossJSONAsync(source, options = {}) {
+  const plugins = resolvePlugins(options.plugins);
+  return await parseTopAsync(createAsyncParserContext({
+    compactArrayBufferViews: options.compactArrayBufferViews,
+    depthLimit: options.depthLimit,
+    plugins,
+    disabledFeatures: options.disabledFeatures,
+    refs: options.refs
+  }), source);
+}
+function crossSerializeStream(source, options) {
+  const plugins = resolvePlugins(options.plugins);
+  const onSerialize = options.onSerialize;
+  const scopeId = options.scopeId;
+  const ctx = createStreamParserContext({
+    compactArrayBufferViews: options.compactArrayBufferViews,
+    depthLimit: options.depthLimit,
+    plugins,
+    refs: options.refs,
+    disabledFeatures: options.disabledFeatures,
+    onParse(node, initial) {
+      const serial = createCrossSerializerContext({
+        plugins,
+        features: ctx.base.features,
+        scopeId,
+        markedRefs: ctx.base.marked
+      });
+      return onSerialize(serializeTopCross(serial, node), initial);
+    },
+    onError: options.onError,
+    onDone: options.onDone
+  });
+  startStreamParse(ctx, source);
+  return destroyStreamParse.bind(null, ctx);
+}
+function toCrossJSONStream(source, options) {
+  const plugins = resolvePlugins(options.plugins);
+  const ctx = createStreamParserContext({
+    compactArrayBufferViews: options.compactArrayBufferViews,
+    plugins,
+    refs: options.refs,
+    disabledFeatures: options.disabledFeatures,
+    depthLimit: options.depthLimit,
+    onParse: options.onParse,
+    onError: options.onError,
+    onDone: options.onDone
+  });
+  startStreamParse(ctx, source);
+  return destroyStreamParse.bind(null, ctx);
 }
 export {
-  Pu as P,
-  Sn as S,
-  ai as a,
-  dn as d,
-  iu as i,
-  re as r,
-  su as s
+  createStream as a,
+  crossSerializeStream as b,
+  createPlugin as c,
+  toCrossJSONAsync as d,
+  fromJSON as f,
+  getCrossReferenceHeader as g,
+  isStream as i,
+  toCrossJSONStream as t
 };

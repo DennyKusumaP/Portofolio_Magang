@@ -1,28 +1,25 @@
-import { c as createMiddleware } from "./server-CrTX4-Z9.mjs";
-import { r as renderErrorPage } from "./index.mjs";
-
-import "../_libs/seroval.mjs";
-import "../_libs/react.mjs";
-
-import "../_libs/h3-v2.mjs";
-import "../_libs/unenv.mjs";
-
-
-import "../_libs/rou3.mjs";
-import "../_libs/srvx.mjs";
-
-
-
-
-
-import "../_libs/tanstack__router-core.mjs";
-import "../_libs/tanstack__history.mjs";
-import "../_libs/cookie-es.mjs";
-import "../_libs/seroval-plugins.mjs";
-
-import "../_libs/tanstack__react-router.mjs";
-import "../_libs/react-dom.mjs";
-import "../_libs/isbot.mjs";
+import { r as renderErrorPage } from "./ssr.mjs";
+var createMiddleware = (options, __opts) => {
+  const resolvedOptions = {
+    type: "request",
+    ...__opts || options
+  };
+  return {
+    options: resolvedOptions,
+    middleware: (middleware) => {
+      return createMiddleware({}, Object.assign(resolvedOptions, { middleware }));
+    },
+    inputValidator: (inputValidator) => {
+      return createMiddleware({}, Object.assign(resolvedOptions, { inputValidator }));
+    },
+    client: (client) => {
+      return createMiddleware({}, Object.assign(resolvedOptions, { client }));
+    },
+    server: (server) => {
+      return createMiddleware({}, Object.assign(resolvedOptions, { server }));
+    }
+  };
+};
 function dedupeSerializationAdapters(deduped, serializationAdapters) {
   for (let i = 0, len = serializationAdapters.length; i < len; i++) {
     const current = serializationAdapters[i];
