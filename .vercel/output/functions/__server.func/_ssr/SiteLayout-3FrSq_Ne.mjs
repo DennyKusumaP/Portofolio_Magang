@@ -1,6 +1,6 @@
 import { j as jsxRuntimeExports } from "../_libs/react.mjs";
 import { d as useLocation, L as Link, O as Outlet } from "../_libs/tanstack__react-router.mjs";
-import { F as Foto_Profil } from "./router-C5ULRs4g.mjs";
+import { F as Foto_Profil } from "./router-nguwt1YL.mjs";
 import { G as Github, L as Linkedin, M as Mail } from "../_libs/lucide-react.mjs";
 const navItems = [
   { to: "/", label: "Beranda" },

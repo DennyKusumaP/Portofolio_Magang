@@ -1,9 +1,9 @@
 import { r as reactExports, j as jsxRuntimeExports } from "../_libs/react.mjs";
 import { L as Link } from "../_libs/tanstack__react-router.mjs";
-import { F as Foto_Profil } from "./router-C5ULRs4g.mjs";
-import { S as SiteLayout } from "./SiteLayout-BMjVcUyN.mjs";
+import { F as Foto_Profil } from "./router-nguwt1YL.mjs";
+import { S as SiteLayout } from "./SiteLayout-3FrSq_Ne.mjs";
 import { p as projects, a as ProjectLightbox, P as ProjectCard } from "./projects-TfdWWMhC.mjs";
-import { f as MapPin, A as ArrowRight, g as CodeXml, h as Cpu, i as Layers, j as GraduationCap, T as Trophy, k as Award, W as Wrench, U as Users } from "../_libs/lucide-react.mjs";
+import { f as MapPin, g as FileText, A as ArrowRight, h as CodeXml, i as Cpu, j as Layers, k as GraduationCap, T as Trophy, l as Award, W as Wrench, U as Users } from "../_libs/lucide-react.mjs";
 import "../_libs/tanstack__router-core.mjs";
 import "../_libs/tanstack__history.mjs";
 import "../_libs/cookie-es.mjs";
@@ -39,6 +39,7 @@ function HomePage() {
     /* @__PURE__ */ jsxRuntimeExports.jsx(ProjectLightbox, { project: selectedProject?.project ?? null, initialIndex: selectedProject?.photoIndex ?? 0, onClose: () => setSelectedProject(null) })
   ] });
 }
+const heroActionClass = "group inline-flex items-center gap-2.5 rounded-lg border border-border bg-[var(--color-surface)] px-6 py-3 text-[15px] font-medium text-foreground transition-all duration-200 hover:scale-[1.04] hover:border-primary/60 hover:bg-primary/10 hover:text-primary hover:shadow-md";
 function Hero() {
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "relative border-b border-border/70", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "bg-blueprint pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]" }),
@@ -74,13 +75,21 @@ function Hero() {
           "."
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-7 flex flex-wrap items-center gap-3", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs(Link, { to: "/projects", className: "inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90", children: [
-            "Lihat Proyek & Foto",
-            /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowRight, { className: "h-4 w-4" })
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("a", { href: "/CV-Denny-Kusuma-Putra.pdf", target: "_blank", rel: "noopener noreferrer", className: heroActionClass, children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(FileText, { className: "h-[18px] w-[18px] text-muted-foreground transition-colors group-hover:text-primary" }),
+            "Lihat CV",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "rounded bg-[var(--color-surface-2)] px-2 py-0.5 font-mono text-[11px] font-medium tracking-wide text-muted-foreground transition-colors group-hover:bg-primary/20 group-hover:text-primary", children: "PDF" })
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/contact", className: "inline-flex items-center gap-2 rounded-lg border border-border bg-[var(--color-surface)] px-5 py-2.5 text-sm font-medium text-foreground transition hover:border-primary/50 hover:bg-[var(--color-surface-2)]", children: "Hubungi Saya" })
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(Link, { to: "/projects", className: heroActionClass, children: [
+            "Lihat Proyek & Foto",
+            /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowRight, { className: "h-[18px] w-[18px] text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-primary" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(Link, { to: "/contact", className: heroActionClass, children: [
+            "Hubungi Saya",
+            /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowRight, { className: "h-[18px] w-[18px] text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-primary" })
+          ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("dl", { className: "mt-10 grid grid-cols-4 gap-3 border-t border-border/60 pt-8", children: [{
+        /* @__PURE__ */ jsxRuntimeExports.jsx("dl", { className: "mt-11 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border/60 pt-8", children: [{
           label: "Pendidikan",
           value: "UNESA · Semester 6"
         }, {
@@ -92,9 +101,9 @@ function Hero() {
         }, {
           label: "Sertifikasi",
           value: "Red Hat RH104"
-        }].map((item) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "border-l-2 border-primary/40 pl-3", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("dt", { className: "font-mono text-[9px] uppercase tracking-widest text-muted-foreground/60", children: item.label }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("dd", { className: "mt-1 text-xs font-semibold whitespace-nowrap text-foreground", children: item.value })
+        }].map((item) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "border-l-[3px] border-primary/70 pl-4", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("dt", { className: "font-mono text-xs uppercase tracking-wider text-muted-foreground", children: item.label }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("dd", { className: "mt-1.5 whitespace-nowrap text-base font-semibold text-foreground sm:text-[17px]", children: item.value })
         ] }, item.label)) })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mx-auto w-full max-w-sm lg:ml-auto", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "surface-panel overflow-hidden p-3", children: [

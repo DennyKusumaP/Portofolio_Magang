@@ -1,6 +1,6 @@
 import { r as reactExports, j as jsxRuntimeExports } from "../_libs/react.mjs";
 import { L as Link } from "../_libs/tanstack__react-router.mjs";
-import { S as SiteLayout } from "./SiteLayout-BMjVcUyN.mjs";
+import { S as SiteLayout } from "./SiteLayout-3FrSq_Ne.mjs";
 import { p as projects, P as ProjectCard, a as ProjectLightbox } from "./projects-TfdWWMhC.mjs";
 import { F as FolderKanban, A as ArrowRight } from "../_libs/lucide-react.mjs";
 import "../_libs/tanstack__router-core.mjs";
@@ -16,7 +16,7 @@ import "crypto";
 import "async_hooks";
 import "stream";
 import "../_libs/isbot.mjs";
-import "./router-C5ULRs4g.mjs";
+import "./router-nguwt1YL.mjs";
 import "../_libs/tanstack__react-query.mjs";
 import "../_libs/tanstack__query-core.mjs";
 const categories = ["Semua", "Web Development", "Robotika", "UI/UX Design"];

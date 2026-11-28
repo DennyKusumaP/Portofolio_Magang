@@ -15,7 +15,7 @@ import "crypto";
 import "async_hooks";
 import "stream";
 import "../_libs/isbot.mjs";
-const appCss = "/assets/styles-BsrlKUQw.css";
+const appCss = "/assets/styles-CkvTyA1p.css";
 function reportLovableError(error, context = {}) {
   if (typeof window === "undefined") return;
   window.__lovableEvents?.captureException?.(
@@ -130,7 +130,7 @@ function RootComponent() {
   const { queryClient } = Route$3.useRouteContext();
   return /* @__PURE__ */ jsxRuntimeExports.jsx(QueryClientProvider, { client: queryClient, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Outlet, {}) });
 }
-const $$splitComponentImporter$2 = () => import("./projects-DZpvzMPU.mjs");
+const $$splitComponentImporter$2 = () => import("./projects-BoZucgMx.mjs");
 const Route$2 = createFileRoute("/projects")({
   head: () => ({
     meta: [{
@@ -148,7 +148,7 @@ const Route$2 = createFileRoute("/projects")({
   }),
   component: lazyRouteComponent($$splitComponentImporter$2, "component")
 });
-const $$splitComponentImporter$1 = () => import("./contact-Esxzn8vw.mjs");
+const $$splitComponentImporter$1 = () => import("./contact-Bo16IJ-1.mjs");
 const Route$1 = createFileRoute("/contact")({
   head: () => ({
     meta: [{
@@ -167,7 +167,7 @@ const Route$1 = createFileRoute("/contact")({
   component: lazyRouteComponent($$splitComponentImporter$1, "component")
 });
 const Foto_Profil = "/assets/Foto-Profil-BJsJqnPr.jpeg";
-const $$splitComponentImporter = () => import("./routes-Bz0qbqlZ.mjs");
+const $$splitComponentImporter = () => import("./routes-BHZVpRAt.mjs");
 const Route = createFileRoute("/")({
   head: () => ({
     meta: [{

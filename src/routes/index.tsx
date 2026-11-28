@@ -5,6 +5,7 @@ import {
   Award,
   Code2,
   Cpu,
+  FileText,
   GraduationCap,
   Layers,
   MapPin,
@@ -71,6 +72,9 @@ function HomePage() {
   );
 }
 
+const heroActionClass =
+  "group inline-flex items-center gap-2.5 rounded-lg border border-border bg-[var(--color-surface)] px-6 py-3 text-[15px] font-medium text-foreground transition-all duration-200 hover:scale-[1.04] hover:border-primary/60 hover:bg-primary/10 hover:text-primary hover:shadow-md";
+
 function Hero() {
   return (
     <section className="relative border-b border-border/70">
@@ -110,33 +114,42 @@ function Hero() {
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link
-                to="/projects"
-                className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+              <a
+                href="/CV-Denny-Kusuma-Putra.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={heroActionClass}
               >
+                <FileText className="h-[18px] w-[18px] text-muted-foreground transition-colors group-hover:text-primary" />
+                Lihat CV
+                <span className="rounded bg-[var(--color-surface-2)] px-2 py-0.5 font-mono text-[11px] font-medium tracking-wide text-muted-foreground transition-colors group-hover:bg-primary/20 group-hover:text-primary">
+                  PDF
+                </span>
+              </a>
+              <Link to="/projects" className={heroActionClass}>
                 Lihat Proyek &amp; Foto
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-[18px] w-[18px] text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
               </Link>
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 rounded-lg border border-border bg-[var(--color-surface)] px-5 py-2.5 text-sm font-medium text-foreground transition hover:border-primary/50 hover:bg-[var(--color-surface-2)]"
-              >
+              <Link to="/contact" className={heroActionClass}>
                 Hubungi Saya
+                <ArrowRight className="h-[18px] w-[18px] text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
               </Link>
             </div>
 
-            <dl className="mt-10 grid grid-cols-4 gap-3 border-t border-border/60 pt-8">
+            <dl className="mt-11 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border/60 pt-8">
               {[
                 { label: "Pendidikan", value: "UNESA · Semester 6" },
                 { label: "Organisasi", value: "Dewo Robotic UNESA" },
                 { label: "Prestasi", value: "Juara 3 KSTI 2026" },
                 { label: "Sertifikasi", value: "Red Hat RH104" },
               ].map((item) => (
-                <div key={item.label} className="border-l-2 border-primary/40 pl-3">
-                  <dt className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                <div key={item.label} className="border-l-[3px] border-primary/70 pl-4">
+                  <dt className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                     {item.label}
                   </dt>
-                  <dd className="mt-1 text-xs font-semibold whitespace-nowrap text-foreground">{item.value}</dd>
+                  <dd className="mt-1.5 whitespace-nowrap text-base font-semibold text-foreground sm:text-[17px]">
+                    {item.value}
+                  </dd>
                 </div>
               ))}
             </dl>
