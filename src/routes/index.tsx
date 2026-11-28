@@ -1,8 +1,25 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  Award,
+  Code2,
+  Cpu,
+  GraduationCap,
+  Layers,
+  MapPin,
+  Trophy,
+  Users,
+  Wrench,
+} from "lucide-react";
 import Foto_Profil from "@/assets/Foto-Profil.jpeg";
-import Background_Profil from "@/assets/Background-Profil.jpg";
 import DewoRoboticLogo from "@/assets/Logo-Dewo.png";
+import NutriTumbuh1 from "@/assets/NutriTumbuh1.png";
+import KasFlow1 from "@/assets/KasFlow1.png";
+import QrSafe1 from "@/assets/QrSafe1.png";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { ProjectCard, ProjectLightbox } from "@/components/projects/ProjectCard";
+import { projects, type Project } from "@/data/projects";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -11,12 +28,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Portofolio Denny Kusuma Putra, mahasiswa S1 Teknik Informatika Universitas Negeri Surabaya dengan minat Web Development dan Robotika.",
+          "Portofolio Denny Kusuma Putra, mahasiswa Semester 6 S1 Teknik Informatika Universitas Negeri Surabaya yang memiliki minat pada UI/UX Design, Web Development, Desain 3D, dan Robotika.",
       },
       { property: "og:title", content: "Denny Kusuma Putra — Portofolio" },
       {
         property: "og:description",
-        content: "Web Developer & Ketua Divisi Robot Sepak Bola Humanoid Dewo Robotic UNESA.",
+        content:
+          "Web Developer, 3D Modeling & Ketua Tim KRSBI-H Dewo Robotic UNESA (Juara 3 KSTI 2026).",
       },
       { property: "og:image", content: Foto_Profil },
     ],
@@ -25,170 +43,329 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
+  const [selectedProject, setSelectedProject] = useState<{
+    project: Project;
+    photoIndex: number;
+  } | null>(null);
+
+  const featuredProjects = projects.filter((p) => p.featured);
+
   return (
     <SiteLayout>
       <Hero />
-      <Profile />
-      <Education />
+      <FeaturedProjects
+        items={featuredProjects}
+        onInspect={(project, photoIndex = 0) => setSelectedProject({ project, photoIndex })}
+      />
+      <AboutAndEducation />
       <Experience />
       <Skills />
-      <Certifications />
-      <CTA />
+      <ClosingCTA />
+
+      <ProjectLightbox
+        project={selectedProject?.project ?? null}
+        initialIndex={selectedProject?.photoIndex ?? 0}
+        onClose={() => setSelectedProject(null)}
+      />
     </SiteLayout>
   );
 }
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden">
-      <img
-        src={Background_Profil}
-        alt=""
-        aria-hidden
-        width={1600}
-        height={600}
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
-      />
-      <div className="container-base relative grid gap-8 py-16 md:grid-cols-[1.2fr_1fr] md:items-center md:py-24">
-        <div>
-          <span className="section-eyebrow">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            Mahasiswa · Web Dev · Robotika
-          </span>
-          <h1 className="mt-6 font-display text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
-            Halo, saya <span className="text-gradient">Denny Kusuma Putra</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-            Mahasiswa S1 Teknik Informatika Universitas Negeri Surabaya. Tertarik di bidang
-            <span className="text-foreground"> Desain </span> dan 
-            <span className="text-foreground"> Web Development</span> dan aktif memimpin tim
-            <span className="text-foreground"> Robot Sepak Bola Humanoid</span> di Dewo Robotic UNESA.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/projects"
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 glow-ring"
-            >
-              Lihat Proyek →
-            </Link>
-            <Link
-              to="/contact"
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-[var(--color-surface)] px-5 py-3 text-sm font-semibold text-foreground transition hover:border-primary/60"
-            >
-              Hubungi Saya
-            </Link>
+    <section className="relative border-b border-border/70">
+      <div className="bg-blueprint pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]" />
+
+      <div className="container-base relative py-14 sm:py-20">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.25fr_0.9fr]">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-md border border-border bg-[var(--color-surface)] px-3 py-1.5 text-xs text-muted-foreground">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              <span className="font-mono">Siap Berkolaborasi</span>
+              <span className="text-border">·</span>
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-3 w-3 text-primary" />
+                Sidoarjo, ID
+              </span>
+            </div>
+
+            <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+              Denny Kusuma Putra
+            </h1>
+
+            <p className="mt-3 font-mono text-sm text-primary sm:text-base">
+              Web Developer · 3D Modeling &amp; UI/UX · Ketua Tim KRSBI-H
+            </p>
+
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Mahasiswa Semester 6 Program Studi{" "}
+              <span className="font-medium text-foreground">S1 Teknik Informatika</span>
+              <br />
+              Universitas Negeri Surabaya. Memiliki minat pada{" "}
+              <span className="font-medium text-foreground">
+                UI/UX Design, <br />Web Development, Desain 3D, dan Robotika
+              </span>{" "}
+              serta berpengalaman memimpin divisi{" "}
+              <span className="font-medium text-foreground">KRSBI-H Dewo Robotic UNESA</span>.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link
+                to="/projects"
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+              >
+                Lihat Proyek &amp; Foto
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-[var(--color-surface)] px-5 py-2.5 text-sm font-medium text-foreground transition hover:border-primary/50 hover:bg-[var(--color-surface-2)]"
+              >
+                Hubungi Saya
+              </Link>
+            </div>
+
+            <dl className="mt-10 grid grid-cols-4 gap-3 border-t border-border/60 pt-8">
+              {[
+                { label: "Pendidikan", value: "UNESA · Semester 6" },
+                { label: "Organisasi", value: "Dewo Robotic UNESA" },
+                { label: "Prestasi", value: "Juara 3 KSTI 2026" },
+                { label: "Sertifikasi", value: "Red Hat RH104" },
+              ].map((item) => (
+                <div key={item.label} className="border-l-2 border-primary/40 pl-3">
+                  <dt className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/60">
+                    {item.label}
+                  </dt>
+                  <dd className="mt-1 text-xs font-semibold whitespace-nowrap text-foreground">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <div className="mt-10 flex flex-wrap gap-2">
-            {["HTML", "JavaScript", "Python", "C++", "Figma", "UI/UX"].map((t) => (
-              <span key={t} className="chip font-mono">{t}</span>
-            ))}
+
+          <div className="mx-auto w-full max-w-sm lg:ml-auto">
+            <div className="surface-panel overflow-hidden p-3">
+              <div className="overflow-hidden rounded-xl border border-border/80 bg-[var(--color-background)]">
+                <img
+                  src={Foto_Profil}
+                  alt="Foto Denny Kusuma Putra"
+                  width={768}
+                  height={768}
+                  className="aspect-[4/4.2] w-full object-cover"
+                />
+              </div>
+
+              <div className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-[var(--color-surface-2)] p-3">
+                <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-border bg-background">
+                  <img
+                    src={DewoRoboticLogo}
+                    alt="Logo Dewo Robotic UNESA"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-foreground">
+                    Ketua Tim KRSBI-H
+                  </p>
+                  <p className="truncate font-mono text-xs text-muted-foreground">
+                    Dewo Robotic UNESA · 2026
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const homeCoverOverrides: Record<string, string> = {
+  nutritumbuh: NutriTumbuh1,
+  "kas-flow-umkm": KasFlow1,
+  "qr-safe-scanner": QrSafe1,
+};
+
+function FeaturedProjects({
+  items,
+  onInspect,
+}: {
+  items: Project[];
+  onInspect: (project: Project, photoIndex?: number) => void;
+}) {
+  const homeItems = items.map((project) => {
+    const src = homeCoverOverrides[project.id];
+
+    return src
+      ? {
+          ...project,
+          photos: project.photos.map((photo, index) =>
+            index === 0 ? { ...photo, src } : photo,
+          ),
+        }
+      : project;
+  });
+
+  return (
+    <section className="container-base py-16">
+      <div className="flex flex-col justify-between gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-end">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-widest text-primary">Proyek Pilihan</p>
+          <h2 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl">
+            Proyek &amp; dokumentasi terbaru
+          </h2>
+        </div>
+        <Link
+          to="/projects"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition hover:underline"
+        >
+          Semua proyek ({projects.length})
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
+
+      <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {homeItems.map((project) => (
+          <ProjectCard key={project.id} project={project} onInspect={onInspect} compact />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function AboutAndEducation() {
+  return (
+    <section id="profil" className="container-base py-12">
+      <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
+        <div className="surface-panel p-6 sm:p-8">
+          <p className="font-mono text-xs uppercase tracking-widest text-primary">Tentang Saya</p>
+          <h2 className="mt-2 font-display text-2xl font-bold">
+            UI/UX Design, Web Development, Desain 3D, dan Robotika
+          </h2>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Mahasiswa Semester 6 Program Studi{" "}
+            <span className="font-medium text-foreground">S1 Teknik Informatika</span> di
+            Universitas Negeri Surabaya. Memiliki pengalaman dalam perancangan komponen mekanik
+            robot humanoid serta memahami bahasa pemrograman seperti{" "}
+            <span className="font-medium text-foreground">HTML, JavaScript, Python,</span> dan{" "}
+            <span className="font-medium text-foreground">C++</span>. Siap berkontribusi dan bekerja
+            sama dalam tim maupun secara mandiri.
+          </p>
+
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-lg border border-border bg-[var(--color-surface-2)] p-3.5">
+              <Code2 className="h-4 w-4 text-primary" />
+              <p className="mt-2 text-xs font-semibold text-foreground">Web Development</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                HTML, JavaScript, dan React untuk aplikasi web UMKM &amp; keuangan.
+              </p>
+            </div>
+            <div className="rounded-lg border border-border bg-[var(--color-surface-2)] p-3.5">
+              <Cpu className="h-4 w-4 text-primary" />
+              <p className="mt-2 text-xs font-semibold text-foreground">3D CAD &amp; Robotika</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Inventor, AutoCAD, Fusion untuk mekanik serta kendali C++/Python.
+              </p>
+            </div>
+            <div className="rounded-lg border border-border bg-[var(--color-surface-2)] p-3.5">
+              <Layers className="h-4 w-4 text-secondary" />
+              <p className="mt-2 text-xs font-semibold text-foreground">UI/UX Design</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Perancangan antarmuka hingga prototype interaktif di Figma.
+              </p>
+            </div>
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-sm">
-          <div className="absolute -inset-6 -z-10 rounded-full bg-gradient-to-r from-primary/30 to-secondary/20 blur-3xl" />
-          <div className="surface-card overflow-hidden rounded-3xl p-2">
-            <img
-              src={Foto_Profil}
-              alt="Foto Denny Kusuma Putra"
-              width={768}
-              height={768}
-              className="aspect-square w-full rounded-2xl object-cover"
-            />
+        <div className="flex flex-col gap-4">
+          <div className="surface-panel p-6">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-primary">
+              <GraduationCap className="h-4 w-4" />
+              Pendidikan
+            </div>
+            <div className="mt-4 divide-y divide-border/80">
+              <div className="pb-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-display text-base font-semibold text-foreground">
+                    Universitas Negeri Surabaya
+                  </h3>
+                  <span className="font-mono text-xs text-primary">2024 — Sekarang</span>
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  S1 Teknik Informatika · Semester 6
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">Surabaya, Indonesia</p>
+              </div>
+              <div className="pt-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-display text-base font-semibold text-foreground">
+                    SMA Negeri 1 Waru
+                  </h3>
+                  <span className="font-mono text-xs text-muted-foreground">2021 — 2024</span>
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground">Jurusan Ilmu Pengetahuan Alam</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">Sidoarjo, Indonesia</p>
+              </div>
+            </div>
           </div>
-          <div className="surface-card absolute -bottom-20 left-1/2 -translate-x-1/2 flex items-center gap-3 px-4 py-3 max-w-max whitespace-nowrap">
-            <span className="grid h-11 w-11 place-items-center rounded-full bg-secondary/20 text-secondary overflow-hidden">
-              <img src={DewoRoboticLogo} alt="Dewo Robotic" className="h-full w-full object-cover" />
+
+          <div className="surface-panel flex items-start gap-4 p-5">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-secondary/30 bg-secondary/15 text-secondary">
+              <Trophy className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-sm font-semibold">Ketua Divisi</p>
-              <p className="text-xs text-muted-foreground">Robot Sepak Bola Humanoid</p>
+              <p className="font-mono text-[11px] uppercase tracking-wider text-secondary">
+                Prestasi
+              </p>
+              <h3 className="mt-0.5 font-display text-base font-semibold text-foreground">
+                Juara 3 Kompetisi KSTI 2026 — Cabang Humanoid Penalty Kick
+              </h3>
+              <p className="mt-1 font-mono text-xs text-muted-foreground">
+                Institut Teknologi Sepuluh Nopember (ITS) · 2026
+              </p>
+            </div>
+          </div>
+
+          <div className="surface-panel flex items-start gap-4 p-5">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-primary/30 bg-primary/15 text-primary">
+              <Award className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-wider text-primary">
+                Sertifikasi
+              </p>
+              <h3 className="mt-0.5 font-display text-base font-semibold text-foreground">
+                Red Hat Training — Getting Started with Linux Fundamentals
+              </h3>
+              <p className="mt-1 font-mono text-xs text-muted-foreground">RH104 — RHA · Ver. 9.1</p>
             </div>
           </div>
         </div>
       </div>
     </section>
-  );
-}
-
-function Section({
-  id, eyebrow, title, children,
-}: { id?: string; eyebrow: string; title: string; children: React.ReactNode }) {
-  return (
-    <section id={id} className="container-base py-8">
-      <div className="mb-8 max-w-2xl">
-        <span className="section-eyebrow">{eyebrow}</span>
-        <h2 className="mt-3 font-display text-3xl font-bold md:text-4xl">{title}</h2>
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function Profile() {
-  return (
-    <Section id="profil" eyebrow="01 · Profil" title="Tentang Saya">
-      <div className="surface-card p-6 text-lg leading-relaxed text-muted-foreground">
-        Mahasiswa Semester 4 di Universitas Negeri Surabaya yang menempuh Program Studi
-        <span className="text-foreground"> S1 Teknik Informatika</span>. Memiliki minat di bidang
-        <span className="text-foreground"> Web Development serta Desain 3D</span> dan menguasai bahasa pemrograman
-        <span className="text-foreground"> HTML, JavaScript, dan Python</span>. Aktif menjabat sebagai
-        ketua divisi dalam organisasi Dewo Robotic UNESA. Siap berkontribusi dan bekerja sama dalam
-        tim maupun bekerja secara mandiri.
-      </div>
-    </Section>
-  );
-}
-
-function Education() {
-  return (
-    <Section eyebrow="02 · Pendidikan" title="Latar Belakang Pendidikan">
-      <div className="surface-card flex flex-col gap-2 p-6">
-        <div className="flex flex-col gap-4">
-          <div className="md:flex md:items-center md:justify-between md:gap-4">
-            <div>
-              <h3 className="text-xl font-semibold">Universitas Negeri Surabaya</h3>
-              <p className="text-muted-foreground">S1 Teknik Informatika</p>
-            </div>
-            <div className="text-left md:text-right">
-              <p className="font-medium">Surabaya, Indonesia</p>
-              <p className="font-mono text-sm text-muted-foreground">Juli 2024 — Sekarang</p>
-            </div>
-          </div>
-          <div className="md:flex md:items-center md:justify-between md:gap-4">
-            <div>
-              <h3 className="text-xl font-semibold">SMAN 1 Waru</h3>
-              <p className="text-muted-foreground">IPA</p>
-            </div>
-            <div className="text-left md:text-right">
-              <p className="font-medium">Sidoarjo, Indonesia</p>
-              <p className="font-mono text-sm text-muted-foreground">Juli 2021 — Juli 2024</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </Section>
   );
 }
 
 const experiences = [
   {
-    role: "Ketua Divisi Kontes Robot Sepak Bola Humanoid",
+    role: "Ketua Divisi KRSBI-H (Robot Sepak Bola Humanoid)",
     org: "Dewo Robotic UNESA",
     place: "Surabaya, Indonesia",
-    date: "Januari 2026 — Sekarang",
+    date: "2026 — Sekarang",
+    current: true,
     points: [
-      "Memimpin dan mengkoordinasikan hasil riset tim Robot Sepak Bola Humanoid dalam persiapan dan pelaksanaan kompetisi robotika.",
-      "Melatih dan membimbing anggota divisi dalam pemahaman teknis robotika, mulai dari SOP hingga kalibrasi pergerakan robot.",
+      "Memimpin dan mengoordinasikan kegiatan riset serta pengembangan tim Robot Sepak Bola Humanoid dalam persiapan dan pelaksanaan kompetisi robotika.",
+      "Mengarahkan dan membimbing anggota divisi dalam pengembangan teknis robot, mulai dari SOP hingga kalibrasi pergerakan.",
+      "Bertanggung jawab atas perancangan dan pengembangan mekanik robot humanoid, meliputi 3D Modeling, realisasi desain, serta evaluasi komponen mekanik.",
     ],
   },
   {
-    role: "Anggota Divisi Kontes Robot Sepak Bola Humanoid",
+    role: "Anggota Divisi KRSBI-H (Robot Sepak Bola Humanoid)",
     org: "Dewo Robotic UNESA",
     place: "Surabaya, Indonesia",
-    date: "Januari 2025 — Januari 2026",
+    date: "2025 — 2026",
+    current: false,
     points: [
-      "Merancang dan memfabrikasi komponen mekanik robot humanoid menggunakan perangkat desain teknik untuk memenuhi spesifikasi kompetisi.",
+      "Merancang dan merealisasikan desain komponen mekanik robot humanoid melalui pemodelan 3D (Inventor, AutoCAD, Fusion) sesuai kebutuhan dan spesifikasi kompetisi.",
       "Melakukan pemahaman pada kode program kendali robot humanoid menggunakan bahasa pemrograman C++/Python dalam lingkungan pengembangan robotik.",
     ],
   },
@@ -196,93 +373,144 @@ const experiences = [
 
 function Experience() {
   return (
-    <Section eyebrow="03 · Pengalaman" title="Pengalaman Organisasi">
-      <div className="relative space-y-4 before:absolute before:left-4 before:top-2 before:bottom-2 before:w-px before:bg-border md:before:left-6">
+    <section className="container-base py-12">
+      <div className="border-b border-border/70 pb-5">
+        <p className="font-mono text-xs uppercase tracking-widest text-primary">
+          Pengalaman Organisasi
+        </p>
+        <h2 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl">
+          Dewo Robotic UNESA — Divisi KRSBI-H
+        </h2>
+      </div>
+
+      <div className="relative mt-8 space-y-5 before:absolute before:bottom-3 before:left-3.5 before:top-3 before:w-px before:bg-border">
         {experiences.map((exp) => (
-          <div key={exp.role} className="surface-card relative ml-10 p-4 md:ml-14">
-            <div className="md:flex md:items-center md:justify-between md:gap-4">
-              <div>
-                <p className="text-xs font-mono uppercase tracking-widest text-primary">{exp.org}</p>
-                <h3 className="mt-1 text-lg font-semibold">{exp.role}</h3>
+          <div key={exp.role} className="relative pl-10">
+            <span
+              className={`absolute left-[9px] top-6 h-2.5 w-2.5 rounded-full border-2 ${exp.current ? "border-primary bg-primary" : "border-muted-foreground bg-background"
+                }`}
+            />
+            <div className="surface-panel p-5 sm:p-6">
+              <div className="flex flex-col justify-between gap-2 md:flex-row md:items-center">
+                <div>
+                  <span className="font-mono text-xs uppercase tracking-wider text-primary">
+                    {exp.org}
+                  </span>
+                  <h3 className="mt-1 font-display text-lg font-semibold text-foreground">
+                    {exp.role}
+                  </h3>
+                </div>
+                <div className="text-left md:text-right">
+                  <p className="text-sm font-medium text-foreground">{exp.place}</p>
+                  <p className="font-mono text-xs text-muted-foreground">{exp.date}</p>
+                </div>
               </div>
-              <div className="text-left md:text-right">
-                <p className="font-medium">{exp.place}</p>
-                <p className="font-mono text-sm text-muted-foreground">{exp.date}</p>
-              </div>
+              <ul className="mt-4 space-y-2 border-t border-border/70 pt-4 text-sm text-muted-foreground">
+                {exp.points.map((point) => (
+                  <li key={point} className="flex items-start gap-2.5">
+                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
-              {exp.points.map((p) => (
-                <li key={p} className="flex gap-3">
-                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary" />
-                  <span>{p}</span>
-                </li>
-              ))}
-            </ul>
           </div>
         ))}
       </div>
-    </Section>
+    </section>
   );
 }
 
-const skills = [
-  { title: "Tools", items: ["Figma", "VS Code", "CAD", "Microsoft Office", "Canva"] },
-  { title: "Bahasa Pemrograman", items: ["Python", "C++", "JavaScript", "HTML"] },
-  { title: "Soft Skills", items: ["Koordinasi Tim", "UI/UX Design", "Desain 3D", "Kolaborasi"] },
+const skillGroups = [
+  {
+    title: "Bahasa Pemrograman",
+    icon: Code2,
+    items: ["Python", "C++", "JavaScript", "HTML / CSS"],
+  },
+  {
+    title: "Tools & Software CAD",
+    icon: Wrench,
+    items: ["Figma", "VS Code", "Inventor", "AutoCAD", "Fusion 360", "Canva", "Microsoft Office"],
+  },
+  {
+    title: "Keterampilan Lainnya",
+    icon: Users,
+    items: [
+      "UI/UX Design",
+      "3D Modeling & Mekanik",
+      "Sistem Kendali Robot",
+      "Photography",
+      "Kepemimpinan & Tim",
+      "Problem Solving",
+    ],
+  },
 ];
 
 function Skills() {
   return (
-    <Section eyebrow="04 · Kemampuan" title="Kemampuan & Tools">
-      <div className="grid gap-3 md:grid-cols-3">
-        {skills.map((g) => (
-          <div key={g.title} className="surface-card p-6">
-            <h3 className="font-display text-lg font-semibold">{g.title}</h3>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {g.items.map((i) => (
-                <span key={i} className="chip">{i}</span>
-              ))}
+    <section className="container-base py-12">
+      <div className="border-b border-border/70 pb-5">
+        <p className="font-mono text-xs uppercase tracking-widest text-primary">
+          Kemampuan &amp; Tools
+        </p>
+        <h2 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl">
+          Tech stack dan keahlian kerja
+        </h2>
+      </div>
+
+      <div className="mt-8 grid gap-4 md:grid-cols-3">
+        {skillGroups.map((group) => {
+          const Icon = group.icon;
+          return (
+            <div key={group.title} className="surface-panel p-5 sm:p-6">
+              <div className="flex items-center gap-2.5">
+                <span className="grid h-8 w-8 place-items-center rounded-md border border-border bg-[var(--color-surface-2)] text-primary">
+                  <Icon className="h-4 w-4" />
+                </span>
+                <h3 className="font-display text-base font-semibold text-foreground">
+                  {group.title}
+                </h3>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {group.items.map((item) => (
+                  <span key={item} className="tech-tag font-mono text-xs text-foreground/90">
+                    {item}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
-    </Section>
+    </section>
   );
 }
 
-function Certifications() {
+function ClosingCTA() {
   return (
-    <Section eyebrow="05 · Sertifikasi" title="Pelatihan & Sertifikasi">
-      <div className="surface-card flex items-start gap-2 p-4">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-secondary/20 text-secondary">
-          ✓
-        </span>
-        <div>
-          <h3 className="font-semibold">Red Hat Training — Getting Started with Linux Fundamentals</h3>
-          <p className="text-sm text-muted-foreground">RH104 — RHA · Ver. 9.1</p>
-        </div>
-      </div>
-    </Section>
-  );
-}
-
-function CTA() {
-  return (
-    <section className="container-base py-14">
-      <div className="surface-card relative overflow-hidden p-10 text-center md:p-16">
-        <div className="hero-bg absolute inset-0" />
-        <div className="relative">
-          <h2 className="font-display text-3xl font-bold md:text-5xl">
-            Mari berkolaborasi <span className="text-gradient">bersama.</span>
+    <section className="container-base pt-8">
+      <div className="surface-panel flex flex-col justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
+        <div className="max-w-xl">
+          <h2 className="mt-2 font-display text-2xl font-bold text-foreground">
+            Tertarik berkolaborasi?
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-            Tertarik mendiskusikan proyek, kolaborasi, atau peluang magang? Saya selalu terbuka untuk berbincang.
+          <p className="mt-2 text-sm text-muted-foreground">
+            Jangan ragu untuk menghubungi saya mari diskusi dan wujudkan ide bersama.
           </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <a
+            href="mailto:dedeeny99@gmail.com"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+          >
+            Kirim Email
+          </a>
           <Link
             to="/contact"
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground glow-ring"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-[var(--color-surface-2)] px-5 py-2.5 text-sm font-medium text-foreground transition hover:border-primary/50"
           >
-            Hubungi Saya →
+            Semua Kontak
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>

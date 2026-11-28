@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#0D161C"/>
+  <!-- Blueprint Grid -->
+  <g stroke="#1B2E3A" stroke-width="1">
+    <path d="M0 100H800M0 200H800M0 300H800M0 400H800"/>
+    <path d="M160 0V500M320 0V500M480 0V500M640 0V500"/>
+  </g>
+  <!-- Soccer Field Pitch Top-Down + Kinematics -->
+  <rect x="64" y="54" width="430" height="320" rx="10" fill="#102229" stroke="#2DD4BF" stroke-opacity="0.45" stroke-width="1.5"/>
+  <line x1="279" y1="54" x2="279" y2="374" stroke="#2DD4BF" stroke-opacity="0.35" stroke-width="1.5"/>
+  <circle cx="279" cy="214" r="54" stroke="#2DD4BF" stroke-opacity="0.35" stroke-width="1.5"/>
+  <rect x="64" y="134" width="54" height="160" stroke="#2DD4BF" stroke-opacity="0.35" stroke-width="1.5"/>
+  <rect x="440" y="134" width="54" height="160" stroke="#2DD4BF" stroke-opacity="0.35" stroke-width="1.5"/>
+
+  <!-- Humanoid trajectory & ball -->
+  <path d="M160 250 C220 230, 270 180, 355 165" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <circle cx="160" cy="250" r="14" fill="#2DD4BF" fill-opacity="0.2" stroke="#2DD4BF" stroke-width="2"/>
+  <circle cx="160" cy="250" r="5" fill="#2DD4BF"/>
+  <circle cx="362" cy="164" r="9" fill="#F59E0B"/>
+
+  <!-- Right Telemetry / CAD Panel -->
+  <rect x="520" y="54" width="216" height="320" rx="10" fill="#111C23" stroke="#243845" stroke-width="1.5"/>
+  <text x="540" y="84" fill="#2DD4BF" font-family="monospace" font-size="12" font-weight="600">DEWO ROBOTIC // KRI</text>
+  <line x1="540" y1="98" x2="716" y2="98" stroke="#1E303C"/>
+  <!-- Stylized Humanoid Wireframe -->
+  <circle cx="628" cy="142" r="18" stroke="#E2E8F0" stroke-width="2"/>
+  <rect x="606" y="168" width="44" height="58" rx="6" stroke="#2DD4BF" stroke-width="2"/>
+  <line x1="606" y1="178" x2="582" y2="218" stroke="#94A3B8" stroke-width="2"/>
+  <line x1="650" y1="178" x2="674" y2="218" stroke="#94A3B8" stroke-width="2"/>
+  <line x1="616" y1="226" x2="612" y2="282" stroke="#F59E0B" stroke-width="2.5"/>
+  <line x1="640" y1="226" x2="646" y2="282" stroke="#F59E0B" stroke-width="2.5"/>
+  <rect x="540" y="312" width="176" height="10" rx="3" fill="#233744"/>
+  <rect x="540" y="332" width="130" height="10" rx="3" fill="#2DD4BF" fill-opacity="0.45"/>
+
+  <text x="64" y="420" fill="#64748B" font-family="monospace" font-size="11">Mockup Preview — Tambahkan foto asli robot &amp; mekanik CAD di sini</text>
+</svg>

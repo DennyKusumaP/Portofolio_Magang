@@ -1,5 +1,9 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, FolderKanban } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { ProjectCard, ProjectLightbox } from "@/components/projects/ProjectCard";
+import { projects, type Project, type ProjectCategory } from "@/data/projects";
 
 export const Route = createFileRoute("/projects")({
   head: () => ({
@@ -8,134 +12,127 @@ export const Route = createFileRoute("/projects")({
       {
         name: "description",
         content:
-          "Kumpulan proyek Web Development dan Robotika oleh Denny Kusuma Putra, termasuk Robot Sepak Bola Humanoid dan UI/UX Design.",
+          "Kumpulan proyek Web Development, Robotika Humanoid, dan UI/UX Design oleh Denny Kusuma Putra.",
       },
       { property: "og:title", content: "Proyek — Denny Kusuma Putra" },
-      { property: "og:description", content: "Web, Robotika, dan UI/UX projects." },
+      { property: "og:description", content: "Galeri proyek Web, Robotika, dan UI/UX." },
     ],
   }),
   component: ProjectsPage,
 });
 
-type Project = {
-  title: string;
-  category: string;
-  description: string;
-  tags: string[];
-  year: string;
-  accent: "primary" | "secondary";
-  url?: string;
-  linkLabel?: string;
-};
-
-const projects: Project[] = [
-  {
-    title: "Sistem Kasir Kas-Flow UMKM",
-    category: "Web Development",
-    description:
-      "Sistem kasir terintegrasi untuk UMKM dengan fitur pencatatan transaksi, manajemen stok, dan laporan keuangan otomatis.",
-    tags: ["React", "JavaScript", "Database"],
-    year: "2026",
-    accent: "primary",
-    url: "https://github.com/DennyKusumaP/KAS-FLOW-UMKM.git",
-  },
-  {
-    title: "Keuangan Pribadi",
-    category: "Web Development",
-    description:
-      "Aplikasi manajemen keuangan pribadi untuk pencatatan pemasukan, pengeluaran, dan visualisasi laporan keuangan harian/bulanan.",
-    tags: ["React", "JavaScript", "HTML", "CSS"],
-    year: "2025",
-    accent: "primary",
-    url: "https://github.com/DennyKusumaP/keuangan_pribadi.git",
-  },
-  {
-    title: "Robot Sepak Bola Humanoid",
-    category: "Robotika",
-    description:
-      "Memimpin tim riset & pengembangan robot humanoid pemain sepak bola: Mulai dari desain mekanik 3D serta mempelajari kendali berbasis C++/Python untuk Kontes Robot Indonesia.",
-    tags: ["C++", "Python", "CAD", "Team Lead"],
-    year: "2025-Sekarang",
-    accent: "primary",
-    url: "https://drive.google.com/drive/folders/1xPxg7mtwNtXzAQHChk_J1PuYf-6GH11F",
-  },
-  {
-    title: "EasyWorkout",
-    category: "UI/UX Design",
-    description:
-      "Desain aplikasi fitness dengan prototype interaktif di Figma, mencakup alur latihan, tracking progres, dan panduan gerakan olahraga.",
-    tags: ["Figma", "Prototype", "Mobile App"],
-    year: "2025",
-    accent: "secondary",
-    url: "https://www.figma.com/proto/bR7QwO188l4TfFtakuXFzp/EasyWorkout?node-id=0-1&t=IKbyDiPRvAGfCzgT-1",
-  },
+const categories: Array<"Semua" | ProjectCategory> = [
+  "Semua",
+  "Web Development",
+  "Robotika",
+  "UI/UX Design",
 ];
 
 function ProjectsPage() {
+  const [activeCategory, setActiveCategory] = useState<"Semua" | ProjectCategory>("Semua");
+  const [selectedProject, setSelectedProject] = useState<{
+    project: Project;
+    photoIndex: number;
+  } | null>(null);
+
+  const filteredProjects =
+    activeCategory === "Semua"
+      ? projects
+      : projects.filter((project) => project.category === activeCategory);
+
   return (
     <SiteLayout>
-      <section className="container-base pt-20">
-        <span className="section-eyebrow">Portofolio</span>
-        <h1 className="mt-4 font-display text-4xl font-bold md:text-6xl">
-          Proyek <span className="text-gradient">terkurasi</span>.
-        </h1>
-        <p className="mt-4 max-w-2xl text-muted-foreground">
-          Selalu mencari cara baru untuk menggabungkan kode, desain, dan robotika menjadi sesuatu yang berguna.
-        </p>
+      <section className="border-b border-border/70">
+        <div className="container-base py-14 sm:py-16">
+          <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-primary">
+            <FolderKanban className="h-4 w-4" />
+            Galeri Proyek
+          </div>
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-5xl">
+            Proyek &amp; Dokumentasi Karya
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Kumpulan proyek pengembangan web, riset robot sepak bola humanoid, dan desain UI/UX.
+            Klik foto proyek mana saja untuk memperbesar atau melihat detailnya.
+          </p>
+
+          <div className="mt-7 flex flex-wrap gap-2" role="tablist" aria-label="Filter kategori">
+            {categories.map((category) => {
+              const count =
+                category === "Semua"
+                  ? projects.length
+                  : projects.filter((p) => p.category === category).length;
+              const isActive = activeCategory === category;
+
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveCategory(category)}
+                  className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm ${
+                    isActive
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-[var(--color-surface)] text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                  }`}
+                >
+                  <span>{category}</span>
+                  <span
+                    className={`rounded px-1.5 py-0.5 font-mono text-[11px] ${
+                      isActive
+                        ? "bg-black/20 text-primary-foreground"
+                        : "bg-[var(--color-surface-2)] text-muted-foreground"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </section>
 
-      <section className="container-base mt-12 grid gap-6 pb-10 md:grid-cols-2">
-        {projects.map((p) => {
-          const isFigma = p.url?.includes("figma.com");
-          const isGoogleDrive = p.url?.includes("drive.google.com");
-          const linkLabel = p.url
-            ? p.linkLabel ?? (isFigma ? "Lihat di Figma" : isGoogleDrive ? "Lihat di Google Drive" : "Lihat di GitHub")
-            : "Segera hadir";
-          const CardWrapper = p.url ? "a" : "div";
-          const cardProps = p.url
-            ? { href: p.url, target: "_blank", rel: "noopener noreferrer" }
-            : {};
-
-          return (
-            <CardWrapper
-              key={p.title}
-              {...cardProps}
-              className="surface-card group block relative overflow-hidden p-7 transition hover:-translate-y-1 hover:border-primary/40 no-underline"
-            >
-              <div
-                className={`absolute -right-16 -top-16 h-40 w-40 rounded-full blur-3xl transition group-hover:scale-125 ${
-                  p.accent === "primary" ? "bg-primary/20" : "bg-secondary/20"
-                }`}
-              />
-              <div className="relative flex items-center justify-between">
-                <span className="chip font-mono">{p.category}</span>
-                <span className="font-mono text-xs text-muted-foreground">{p.year}</span>
-              </div>
-              <h2 className="relative mt-6 font-display text-2xl font-semibold group-hover:text-primary transition-colors">{p.title}</h2>
-              <p className="relative mt-3 text-sm text-muted-foreground">{p.description}</p>
-              <div className="relative mt-5 flex flex-wrap gap-2">
-                {p.tags.map((t) => (
-                  <span key={t} className="chip">{t}</span>
-                ))}
-              </div>
-              <div className="relative mt-6 flex items-center gap-1.5 text-xs font-semibold text-primary">
-                {linkLabel}
-                {p.url && <span className="transition group-hover:translate-x-1">→</span>}
-              </div>
-            </CardWrapper>
-          );
-        })}
+      <section className="container-base py-12">
+        <div className="grid gap-6 md:grid-cols-2">
+          {filteredProjects.map((project) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              onInspect={(item, photoIndex = 0) =>
+                setSelectedProject({ project: item, photoIndex })
+              }
+            />
+          ))}
+        </div>
       </section>
 
-      <section className="container-base py-16 text-center">
-        <p className="text-muted-foreground">Tertarik dengan salah satu proyek?</p>
-        <Link
-          to="/contact"
-          className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground glow-ring"
-        >
-          Diskusikan dengan saya →
-        </Link>
+      <section className="container-base pb-8">
+        <div className="surface-panel flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center sm:p-8">
+          <div>
+            <h2 className="font-display text-xl font-bold text-foreground">
+              Tertarik membahas salah satu proyek di atas?
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Silakan hubungi saya untuk demo lebih lanjut, source code, atau diskusi magang.
+            </p>
+          </div>
+          <Link
+            to="/contact"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+          >
+            Hubungi Saya
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </section>
+
+      <ProjectLightbox
+        project={selectedProject?.project ?? null}
+        initialIndex={selectedProject?.photoIndex ?? 0}
+        onClose={() => setSelectedProject(null)}
+      />
     </SiteLayout>
   );
 }

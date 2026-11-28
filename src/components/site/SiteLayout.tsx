@@ -1,4 +1,5 @@
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
+import { Github, Linkedin, Mail } from "lucide-react";
 import type { ReactNode } from "react";
 import Foto_Profil from "@/assets/Foto-Profil.jpeg";
 
@@ -12,43 +13,121 @@ export function SiteLayout({ children }: { children?: ReactNode }) {
   const location = useLocation();
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-xl">
-        <div className="container-base flex h-16 items-center justify-between">
-          <Link to="/" className="group flex items-center gap-2 font-display text-sm font-semibold">
-            <span className="overflow-hidden rounded-lg bg-primary shadow-[0_0_20px_-2px_var(--color-primary)] transition group-hover:scale-105">
-              <img src={Foto_Profil} alt="Foto Denny Kusuma Putra" className="h-8 w-8 object-cover" />
-            </span>
-            <span className="hidden sm:inline">Denny Kusuma Putra</span>
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
+        <div className="container-base flex h-16 items-center justify-between gap-4">
+          <Link to="/" className="group flex items-center gap-3">
+            <img
+              src={Foto_Profil}
+              alt="Denny Kusuma Putra"
+              className="h-9 w-9 rounded-lg border border-border object-cover transition-transform group-hover:scale-105"
+            />
+            <div className="leading-tight">
+              <span className="block font-display text-sm font-semibold tracking-tight text-foreground">
+                Denny Kusuma Putra
+              </span>
+              <span className="hidden font-mono text-[11px] text-muted-foreground sm:block">
+                Teknik Informatika · UNESA
+              </span>
+            </div>
           </Link>
-          <nav className="flex items-center gap-1 rounded-full border border-border bg-[var(--color-surface)] p-1 text-sm">
-            {navItems.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                activeOptions={{ exact: true }}
-                activeProps={{ className: "bg-primary text-primary-foreground shadow-sm" }}
-                inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}
-                className="rounded-full px-4 py-1.5 font-medium transition"
+
+          <div className="flex items-center gap-2 sm:gap-5">
+            <nav aria-label="Navigasi utama" className="flex items-center gap-1 sm:gap-2">
+              {navItems.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  activeOptions={{ exact: true }}
+                  activeProps={{
+                    className: "border-primary/50 bg-[var(--color-surface-2)] text-foreground",
+                  }}
+                  inactiveProps={{
+                    className:
+                      "border-transparent text-muted-foreground hover:text-foreground hover:bg-[var(--color-surface)]",
+                  }}
+                  className="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors sm:px-3.5 sm:text-sm"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+
+            <div className="hidden items-center gap-1 border-l border-border pl-4 sm:flex">
+              <a
+                href="https://github.com/DennyKusumaP"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub DennyKusumaP"
+                className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-[var(--color-surface)] hover:text-foreground"
               >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+                <Github className="h-4 w-4" />
+              </a>
+              <a
+                href="https://www.linkedin.com/in/denny-kusuma-putra-080a55408"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn Denny Kusuma Putra"
+                className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-[var(--color-surface)] hover:text-foreground"
+              >
+                <Linkedin className="h-4 w-4" />
+              </a>
+              <a
+                href="mailto:dedeeny99@gmail.com"
+                aria-label="Email Denny Kusuma Putra"
+                className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-[var(--color-surface)] hover:text-foreground"
+              >
+                <Mail className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
         </div>
       </header>
 
-      <main
-        key={location.pathname}
-        className="animate-page-enter"
-      >
+      <main key={location.pathname} className="animate-page-enter flex-1">
         {children ?? <Outlet />}
       </main>
 
-      <footer className="mt-24 border-t border-border/60 py-10">
-        <div className="container-base flex flex-col items-center justify-between gap-3 text-xs text-muted-foreground sm:flex-row">
-          <p>© {new Date().getFullYear()} Denny Kusuma Putra.</p>
-          <p className="font-mono">Surabaya · Indonesia</p>
+      <footer className="mt-20 border-t border-border/80 bg-[var(--color-surface)]/40 py-8">
+        <div className="container-base flex flex-col justify-between gap-4 text-xs text-muted-foreground sm:flex-row sm:items-center">
+          <div>
+            <p className="font-medium text-foreground">Denny Kusuma Putra</p>
+            <p className="mt-0.5 font-mono">
+              © {new Date().getFullYear()} · Sidoarjo, Indonesia
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="mailto:dedeeny99@gmail.com"
+              className="transition-colors hover:text-foreground"
+            >
+              dedeeny99@gmail.com
+            </a>
+            <a
+              href="https://github.com/DennyKusumaP"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-foreground"
+            >
+              GitHub
+            </a>
+            <a
+              href="https://www.linkedin.com/in/denny-kusuma-putra-080a55408"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-foreground"
+            >
+              LinkedIn
+            </a>
+            <a
+              href="https://instagram.com/dennykp_"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-foreground"
+            >
+              Instagram
+            </a>
+          </div>
         </div>
       </footer>
     </div>
