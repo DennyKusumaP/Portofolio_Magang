@@ -103,7 +103,7 @@ function Hero() {
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               Mahasiswa Semester 6 Program Studi{" "}
-              <span className="font-medium text-foreground">S1 Teknik Informatika</span>
+              <span className="font-medium text-foreground">S1 Teknik Informatika</span>{" "}
               Universitas Negeri Surabaya. Memiliki minat pada{" "}
               <span className="font-medium text-foreground">
               UI/UX Design, Web Development, Desain 3D, dan Robotika
@@ -209,11 +209,11 @@ function FeaturedProjects({
 
     return src
       ? {
-          ...project,
-          photos: project.photos.map((photo, index) =>
-            index === 0 ? { ...photo, src } : photo,
-          ),
-        }
+        ...project,
+        photos: project.photos.map((photo, index) =>
+          index === 0 ? { ...photo, src } : photo,
+        ),
+      }
       : project;
   });
 
