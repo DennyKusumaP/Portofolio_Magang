@@ -130,7 +130,7 @@ function RootComponent() {
   const { queryClient } = Route$3.useRouteContext();
   return /* @__PURE__ */ jsxRuntimeExports.jsx(QueryClientProvider, { client: queryClient, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Outlet, {}) });
 }
-const $$splitComponentImporter$2 = () => import("./projects-BoZucgMx.mjs");
+const $$splitComponentImporter$2 = () => import("./projects-BWLwbMjh.mjs");
 const Route$2 = createFileRoute("/projects")({
   head: () => ({
     meta: [{
@@ -148,7 +148,7 @@ const Route$2 = createFileRoute("/projects")({
   }),
   component: lazyRouteComponent($$splitComponentImporter$2, "component")
 });
-const $$splitComponentImporter$1 = () => import("./contact-Bo16IJ-1.mjs");
+const $$splitComponentImporter$1 = () => import("./contact-ByAMh7j9.mjs");
 const Route$1 = createFileRoute("/contact")({
   head: () => ({
     meta: [{
@@ -167,7 +167,7 @@ const Route$1 = createFileRoute("/contact")({
   component: lazyRouteComponent($$splitComponentImporter$1, "component")
 });
 const Foto_Profil = "/assets/Foto-Profil-BJsJqnPr.jpeg";
-const $$splitComponentImporter = () => import("./routes-BHZVpRAt.mjs");
+const $$splitComponentImporter = () => import("./routes-BySe0x3E.mjs");
 const Route = createFileRoute("/")({
   head: () => ({
     meta: [{

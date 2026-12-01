@@ -1,7 +1,7 @@
 import { r as reactExports, j as jsxRuntimeExports } from "../_libs/react.mjs";
 import { L as Link } from "../_libs/tanstack__react-router.mjs";
-import { F as Foto_Profil } from "./router-nguwt1YL.mjs";
-import { S as SiteLayout } from "./SiteLayout-3FrSq_Ne.mjs";
+import { F as Foto_Profil } from "./router-k-uw0D3w.mjs";
+import { S as SiteLayout } from "./SiteLayout-CRoy6xJG.mjs";
 import { p as projects, a as ProjectLightbox, P as ProjectCard } from "./projects-TfdWWMhC.mjs";
 import { f as MapPin, g as FileText, A as ArrowRight, h as CodeXml, i as Cpu, j as Layers, k as GraduationCap, T as Trophy, l as Award, W as Wrench, U as Users } from "../_libs/lucide-react.mjs";
 import "../_libs/tanstack__router-core.mjs";
@@ -60,14 +60,9 @@ function Hero() {
           "Mahasiswa Semester 6 Program Studi",
           " ",
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium text-foreground", children: "S1 Teknik Informatika" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("br", {}),
           "Universitas Negeri Surabaya. Memiliki minat pada",
           " ",
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-medium text-foreground", children: [
-            "UI/UX Design, ",
-            /* @__PURE__ */ jsxRuntimeExports.jsx("br", {}),
-            "Web Development, Desain 3D, dan Robotika"
-          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium text-foreground", children: "UI/UX Design, Web Development, Desain 3D, dan Robotika" }),
           " ",
           "serta berpengalaman memimpin divisi",
           " ",

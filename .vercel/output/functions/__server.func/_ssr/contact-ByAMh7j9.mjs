@@ -1,5 +1,5 @@
 import { r as reactExports, j as jsxRuntimeExports } from "../_libs/react.mjs";
-import { S as SiteLayout } from "./SiteLayout-3FrSq_Ne.mjs";
+import { S as SiteLayout } from "./SiteLayout-CRoy6xJG.mjs";
 import { c as Check, d as Copy, a as ArrowUpRight, M as Mail, e as MessageSquare, f as MapPin } from "../_libs/lucide-react.mjs";
 import "../_libs/tanstack__react-router.mjs";
 import "../_libs/tanstack__router-core.mjs";
@@ -15,7 +15,7 @@ import "crypto";
 import "async_hooks";
 import "stream";
 import "../_libs/isbot.mjs";
-import "./router-nguwt1YL.mjs";
+import "./router-k-uw0D3w.mjs";
 import "../_libs/tanstack__react-query.mjs";
 import "../_libs/tanstack__query-core.mjs";
 const channels = [{
