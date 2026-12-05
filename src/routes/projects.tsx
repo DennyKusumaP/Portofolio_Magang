@@ -42,8 +42,22 @@ function ProjectsPage() {
 
   return (
     <SiteLayout>
-      <section className="border-b border-border/70">
-        <div className="container-base py-14 sm:py-16">
+      <section className="relative overflow-hidden border-b border-border/70">
+        <div
+          aria-hidden="true"
+          className="bg-dots pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="animate-float-slow pointer-events-none absolute -right-16 -top-24 hidden h-72 w-72 rounded-full bg-primary/[0.05] blur-3xl dark:block dark:bg-primary/15"
+        />
+        <div className="container-base relative py-14 sm:py-16">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 top-4 hidden select-none font-display text-8xl font-bold leading-none tracking-tight text-foreground/[0.02] lg:block"
+          >
+            
+          </span>
           <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-primary">
             <FolderKanban className="h-4 w-4" />
             Galeri Proyek

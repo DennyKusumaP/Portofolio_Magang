@@ -14,12 +14,14 @@ import {
   Wrench,
 } from "lucide-react";
 import Foto_Profil from "@/assets/Foto-Profil.jpeg";
-import DewoRoboticLogo from "@/assets/Logo-Dewo.png";
 import NutriTumbuh1 from "@/assets/NutriTumbuh1.png";
 import KasFlow1 from "@/assets/KasFlow1.png";
 import QrSafe1 from "@/assets/QrSafe1.png";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { ProjectCard, ProjectLightbox } from "@/components/projects/ProjectCard";
+import { LanyardCard } from "@/components/site/LanyardCard";
+import { SectionHeading } from "@/components/site/SectionHeading";
+import { ProjectLightbox } from "@/components/projects/ProjectCard";
+import { ProjectExplorer } from "@/components/projects/ProjectExplorer";
 import { projects, type Project } from "@/data/projects";
 
 export const Route = createFileRoute("/")({
@@ -54,13 +56,14 @@ function HomePage() {
   return (
     <SiteLayout>
       <Hero />
+      <TechTicker />
+      <AboutAndEducation />
+      <Experience />
+      <Skills />
       <FeaturedProjects
         items={featuredProjects}
         onInspect={(project, photoIndex = 0) => setSelectedProject({ project, photoIndex })}
       />
-      <AboutAndEducation />
-      <Experience />
-      <Skills />
       <ClosingCTA />
 
       <ProjectLightbox
@@ -73,20 +76,27 @@ function HomePage() {
 }
 
 const heroActionClass =
-  "group inline-flex items-center gap-2.5 rounded-lg border border-border bg-[var(--color-surface)] px-6 py-3 text-[15px] font-medium text-foreground transition-all duration-200 hover:scale-[1.04] hover:border-primary/60 hover:bg-primary/10 hover:text-primary hover:shadow-md";
+  "group inline-flex items-center gap-2.5 rounded-lg border border-border bg-[var(--color-surface)] px-6 py-3 text-[15px] font-medium text-foreground/80 transition-all duration-200 hover:scale-[1.04] hover:border-primary/60 hover:bg-primary/10 hover:text-primary/80 hover:shadow-md";
 
 function Hero() {
   return (
-    <section className="relative border-b border-border/70">
-      <div className="bg-blueprint pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]" />
+    <section className="relative overflow-x-clip border-b border-border/70">
+      <div className="bg-blueprint pointer-events-none absolute inset-0 opacity-40 [mask-image:linear-gradient(to_bottom,black_45%,transparent)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden dark:block">
+        <div className="animate-float-slow absolute -left-24 top-6 h-72 w-72 rounded-full bg-primary/[0.045] blur-3xl dark:bg-primary/15" />
+        <div className="animate-float-slow absolute -right-20 top-1/3 h-80 w-80 rounded-full bg-secondary/[0.03] blur-3xl [animation-delay:-4s] dark:bg-secondary/10" />
+      </div>
 
       <div className="container-base relative py-14 sm:py-20">
         <div className="grid items-center gap-10 lg:grid-cols-[1.25fr_0.9fr]">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-md border border-border bg-[var(--color-surface)] px-3 py-1.5 text-xs text-muted-foreground">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            <div className="inline-flex items-center gap-2 rounded-md border border-border bg-[var(--color-surface)] px-3 py-1.5 text-xs text-muted-foreground shadow-sm">
+              <span className="relative flex h-2 w-2 items-center justify-center">
+                <span className="animate-ping-soft absolute h-2 w-2 rounded-full bg-primary/40" />
+                <span className="h-2 w-2 rounded-full bg-primary" />
+              </span>
               <span className="font-mono">Siap Berkolaborasi</span>
-              <span className="text-border">·</span>
+              <span className="text-muted-foreground/50">·</span>
               <span className="inline-flex items-center gap-1">
                 <MapPin className="h-3 w-3 text-primary" />
                 Sidoarjo, ID
@@ -94,7 +104,7 @@ function Hero() {
             </div>
 
             <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Denny Kusuma Putra
+              Denny Kusuma <span className="text-gradient-accent">Putra</span>
             </h1>
 
             <p className="mt-3 font-mono text-sm text-primary sm:text-base">
@@ -103,10 +113,10 @@ function Hero() {
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               Mahasiswa Semester 6 Program Studi{" "}
-              <span className="font-medium text-foreground">S1 Teknik Informatika</span>{" "}
-              Universitas Negeri Surabaya. Memiliki minat pada{" "}
+              <span className="font-medium text-foreground">S1 Teknik Informatika</span> Universitas
+              Negeri Surabaya. Memiliki minat pada{" "}
               <span className="font-medium text-foreground">
-              UI/UX Design, Web Development, Desain 3D, dan Robotika
+                UI/UX Design, Web Development, Desain 3D, dan Robotika
               </span>{" "}
               serta berpengalaman memimpin divisi{" "}
               <span className="font-medium text-foreground">KRSBI-H Dewo Robotic UNESA</span>.
@@ -154,37 +164,50 @@ function Hero() {
             </dl>
           </div>
 
-          <div className="mx-auto w-full max-w-sm lg:ml-auto">
-            <div className="surface-panel overflow-hidden p-3">
-              <div className="overflow-hidden rounded-xl border border-border/80 bg-[var(--color-background)]">
-                <img
-                  src={Foto_Profil}
-                  alt="Foto Denny Kusuma Putra"
-                  width={768}
-                  height={768}
-                  className="aspect-[4/4.2] w-full object-cover"
-                />
-              </div>
-
-              <div className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-[var(--color-surface-2)] p-3">
-                <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-border bg-background">
-                  <img
-                    src={DewoRoboticLogo}
-                    alt="Logo Dewo Robotic UNESA"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-foreground">
-                    Ketua Tim KRSBI-H
-                  </p>
-                  <p className="truncate font-mono text-xs text-muted-foreground">
-                    Dewo Robotic UNESA · 2026
-                  </p>
-                </div>
-              </div>
-            </div>
+          <div className="mx-auto w-full max-w-[340px] lg:ml-auto">
+            <LanyardCard />
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const tickerItems = [
+  "Python",
+  "C++",
+  "JavaScript",
+  "Tailwind CSS",
+  "Figma",
+  "Inventor",
+  "AutoCAD",
+  "Fusion 360",
+  "Git",
+  "3D Modeling",
+  "UI/UX",
+];
+
+function TechTicker() {
+  return (
+    <section
+      aria-label="Keahlian teknis"
+      className="relative overflow-hidden border-b border-border/70 bg-[var(--color-surface)]/60 py-3.5"
+    >
+      <div className="edge-fade-x overflow-hidden">
+        <div className="animate-marquee flex w-max">
+          {[0, 1, 2, 3].map((copy) => (
+            <ul key={copy} aria-hidden={copy !== 0} className="flex shrink-0 items-center">
+              {tickerItems.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-center gap-8 pr-8 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground"
+                >
+                  <span>{item}</span>
+                  <span className="text-primary/70">◆</span>
+                </li>
+              ))}
+            </ul>
+          ))}
         </div>
       </div>
     </section>
@@ -209,51 +232,45 @@ function FeaturedProjects({
 
     return src
       ? {
-        ...project,
-        photos: project.photos.map((photo, index) =>
-          index === 0 ? { ...photo, src } : photo,
-        ),
-      }
+          ...project,
+          photos: project.photos.map((photo, index) => (index === 0 ? { ...photo, src } : photo)),
+        }
       : project;
   });
 
   return (
-    <section className="container-base py-16">
-      <div className="flex flex-col justify-between gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-end">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-primary">Proyek Pilihan</p>
-          <h2 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl">
-            Proyek &amp; dokumentasi terbaru
-          </h2>
-        </div>
-        <Link
-          to="/projects"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition hover:underline"
-        >
-          Semua proyek ({projects.length})
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      </div>
+    <section className="container-base py-8">
+      <SectionHeading
+        index="04"
+        eyebrow="Proyek Pilihan"
+        title="Proyek"
+        action={
+          <Link
+            to="/projects"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition hover:underline"
+          >
+            Semua proyek ({projects.length})
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        }
+      />
 
-      <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {homeItems.map((project) => (
-          <ProjectCard key={project.id} project={project} onInspect={onInspect} compact />
-        ))}
-      </div>
+      <ProjectExplorer items={homeItems} onInspect={onInspect} />
     </section>
   );
 }
 
 function AboutAndEducation() {
   return (
-    <section id="profil" className="container-base py-12">
-      <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
+    <section id="profil" className="container-base py-8">
+      <SectionHeading
+        index="01"
+        eyebrow="Tentang Saya"
+        title="UI/UX Design, Web Development, Desain 3D, dan Robotika"
+      />
+      <div className="mt-8 space-y-4">
         <div className="surface-panel p-6 sm:p-8">
-          <p className="font-mono text-xs uppercase tracking-widest text-primary">Tentang Saya</p>
-          <h2 className="mt-2 font-display text-2xl font-bold">
-            UI/UX Design, Web Development, Desain 3D, dan Robotika
-          </h2>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
+          <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
             Mahasiswa Semester 6 Program Studi{" "}
             <span className="font-medium text-foreground">S1 Teknik Informatika</span> di
             Universitas Negeri Surabaya. Memiliki pengalaman dalam perancangan komponen mekanik
@@ -264,21 +281,21 @@ function AboutAndEducation() {
           </p>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-lg border border-border bg-[var(--color-surface-2)] p-3.5">
+            <div className="rounded-lg border border-border bg-[var(--color-surface-2)] p-3.5 transition-transform duration-200 hover:-translate-y-0.5 hover:border-primary/30">
               <Code2 className="h-4 w-4 text-primary" />
               <p className="mt-2 text-xs font-semibold text-foreground">Web Development</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 HTML, JavaScript, dan React untuk aplikasi web UMKM &amp; keuangan.
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-[var(--color-surface-2)] p-3.5">
+            <div className="rounded-lg border border-border bg-[var(--color-surface-2)] p-3.5 transition-transform duration-200 hover:-translate-y-0.5 hover:border-primary/30">
               <Cpu className="h-4 w-4 text-primary" />
               <p className="mt-2 text-xs font-semibold text-foreground">3D CAD &amp; Robotika</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Inventor, AutoCAD, Fusion untuk mekanik serta kendali C++/Python.
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-[var(--color-surface-2)] p-3.5">
+            <div className="rounded-lg border border-border bg-[var(--color-surface-2)] p-3.5 transition-transform duration-200 hover:-translate-y-0.5 hover:border-primary/30">
               <Layers className="h-4 w-4 text-secondary" />
               <p className="mt-2 text-xs font-semibold text-foreground">UI/UX Design</p>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -288,7 +305,7 @@ function AboutAndEducation() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="grid gap-4 lg:grid-cols-[1.25fr_1fr] lg:items-stretch">
           <div className="surface-panel p-6">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-primary">
               <GraduationCap className="h-4 w-4" />
@@ -320,35 +337,37 @@ function AboutAndEducation() {
             </div>
           </div>
 
-          <div className="surface-panel flex items-start gap-4 p-5">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-secondary/30 bg-secondary/15 text-secondary">
-              <Trophy className="h-5 w-5" />
-            </span>
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-secondary">
-                Prestasi
-              </p>
-              <h3 className="mt-0.5 font-display text-base font-semibold text-foreground">
-                Juara 3 Kompetisi KSTI 2026 — Cabang Humanoid Penalty Kick
-              </h3>
-              <p className="mt-1 font-mono text-xs text-muted-foreground">
-                Institut Teknologi Sepuluh Nopember (ITS) · 2026
-              </p>
+          <div className="flex flex-col gap-4">
+            <div className="surface-panel flex flex-1 items-start gap-4 p-5">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-secondary/30 bg-secondary/15 text-secondary">
+                <Trophy className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-wider text-secondary">
+                  Prestasi
+                </p>
+                <h3 className="mt-0.5 font-display text-base font-semibold text-foreground">
+                  Juara 3 Kompetisi KSTI 2026 — Cabang Humanoid Penalty Kick
+                </h3>
+                <p className="mt-1 font-mono text-xs text-muted-foreground">
+                  Institut Teknologi Sepuluh Nopember (ITS) · 2026
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="surface-panel flex items-start gap-4 p-5">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-primary/30 bg-primary/15 text-primary">
-              <Award className="h-5 w-5" />
-            </span>
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-primary">
-                Sertifikasi
-              </p>
-              <h3 className="mt-0.5 font-display text-base font-semibold text-foreground">
-                Red Hat Training — Getting Started with Linux Fundamentals
-              </h3>
-              <p className="mt-1 font-mono text-xs text-muted-foreground">RH104 — RHA · Ver. 9.1</p>
+            <div className="surface-panel flex flex-1 items-start gap-4 p-5">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-primary/30 bg-primary/15 text-primary">
+                <Award className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-wider text-primary">
+                  Sertifikasi
+                </p>
+                <h3 className="mt-0.5 font-display text-base font-semibold text-foreground">
+                  Red Hat Training — Getting Started with Linux Fundamentals
+                </h3>
+                <p className="mt-1 font-mono text-xs text-muted-foreground">RH104 — RHA · Ver. 9.1</p>
+              </div>
             </div>
           </div>
         </div>
@@ -385,22 +404,20 @@ const experiences = [
 
 function Experience() {
   return (
-    <section className="container-base py-12">
-      <div className="border-b border-border/70 pb-5">
-        <p className="font-mono text-xs uppercase tracking-widest text-primary">
-          Pengalaman Organisasi
-        </p>
-        <h2 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl">
-          Dewo Robotic UNESA — Divisi KRSBI-H
-        </h2>
-      </div>
+    <section className="container-base py-8">
+      <SectionHeading
+        index="02"
+        eyebrow="Pengalaman Organisasi"
+        title="Dewo Robotic UNESA — Divisi KRSBI-H"
+      />
 
-      <div className="relative mt-8 space-y-5 before:absolute before:bottom-3 before:left-3.5 before:top-3 before:w-px before:bg-border">
+      <div className="relative mt-8 space-y-5 before:absolute before:bottom-3 before:left-3.5 before:top-3 before:w-px before:bg-gradient-to-b before:from-primary/50 before:via-border before:to-transparent">
         {experiences.map((exp) => (
           <div key={exp.role} className="relative pl-10">
             <span
-              className={`absolute left-[9px] top-6 h-2.5 w-2.5 rounded-full border-2 ${exp.current ? "border-primary bg-primary" : "border-muted-foreground bg-background"
-                }`}
+              className={`absolute left-[9px] top-6 h-2.5 w-2.5 rounded-full border-2 ${
+                exp.current ? "border-primary bg-primary" : "border-muted-foreground bg-background"
+              }`}
             />
             <div className="surface-panel p-5 sm:p-6">
               <div className="flex flex-col justify-between gap-2 md:flex-row md:items-center">
@@ -460,21 +477,21 @@ const skillGroups = [
 
 function Skills() {
   return (
-    <section className="container-base py-12">
-      <div className="border-b border-border/70 pb-5">
-        <p className="font-mono text-xs uppercase tracking-widest text-primary">
-          Kemampuan &amp; Tools
-        </p>
-        <h2 className="mt-1.5 font-display text-2xl font-bold sm:text-3xl">
-          Tech stack dan keahlian kerja
-        </h2>
-      </div>
+    <section className="container-base py-8">
+      <SectionHeading
+        index="03"
+        eyebrow="Kemampuan & Tools"
+        title="Tech stack dan keahlian kerja"
+      />
 
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         {skillGroups.map((group) => {
           const Icon = group.icon;
           return (
-            <div key={group.title} className="surface-panel p-5 sm:p-6">
+            <div
+              key={group.title}
+              className="surface-panel p-5 transition-transform duration-200 hover:-translate-y-0.5 hover:border-primary/30 sm:p-6"
+            >
               <div className="flex items-center gap-2.5">
                 <span className="grid h-8 w-8 place-items-center rounded-md border border-border bg-[var(--color-surface-2)] text-primary">
                   <Icon className="h-4 w-4" />
@@ -501,29 +518,40 @@ function Skills() {
 function ClosingCTA() {
   return (
     <section className="container-base pt-8">
-      <div className="surface-panel flex flex-col justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
-        <div className="max-w-xl">
-          <h2 className="mt-2 font-display text-2xl font-bold text-foreground">
-            Tertarik berkolaborasi?
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Jangan ragu untuk menghubungi saya mari diskusi dan wujudkan ide bersama.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <a
-            href="mailto:dedeeny99@gmail.com"
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
-          >
-            Kirim Email
-          </a>
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-[var(--color-surface-2)] px-5 py-2.5 text-sm font-medium text-foreground transition hover:border-primary/50"
-          >
-            Semua Kontak
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+      <div className="surface-panel relative overflow-hidden p-6 sm:p-8">
+        <div
+          aria-hidden="true"
+          className="bg-dots pointer-events-none absolute inset-0 opacity-40 [mask-image:radial-gradient(70%_70%_at_80%_0%,black,transparent)]"
+        />
+        <div
+          aria-hidden="true"
+          className="animate-float-slow pointer-events-none absolute -right-12 -top-20 hidden h-56 w-56 rounded-full bg-primary/[0.05] blur-3xl dark:block dark:bg-primary/20"
+        />
+
+        <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+          <div className="max-w-xl">
+            <h2 className="mt-2 font-display text-2xl font-bold text-foreground">
+              Tertarik berkolaborasi?
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Jangan ragu untuk menghubungi saya mari diskusi dan wujudkan ide bersama.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href="mailto:dedeeny99@gmail.com"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+            >
+              Kirim Email
+            </a>
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-[var(--color-surface-2)] px-5 py-2.5 text-sm font-medium text-foreground transition hover:border-primary/50"
+            >
+              Semua Kontak
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </div>
     </section>

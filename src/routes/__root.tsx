@@ -89,6 +89,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Portofolio Denny Kusuma Putra — Mahasiswa S1 Teknik Informatika UNESA, Web Developer, UI/UX Designer, dan Ketua Divisi Robot Sepak Bola Humanoid.",
       },
       { name: "author", content: "Denny Kusuma Putra" },
+      { name: "theme-color", content: "#040c0f" },
       { property: "og:title", content: "Denny Kusuma Putra — Portofolio" },
       {
         property: "og:description",
@@ -114,10 +115,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+// Dijalankan sebelum React hydrate supaya tidak ada "flash" tema salah.
+const themeInitScript = `(function(){try{var t=localStorage.getItem("theme");var d=t!=="light";var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";}catch(e){document.documentElement.classList.add("dark");}})();`;
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="id">
+    <html lang="id" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <HeadContent />
       </head>
       <body>

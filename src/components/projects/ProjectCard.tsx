@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Expand, Images, X } from "lucide-react";
 import type { Project } from "@/data/projects";
 
@@ -15,7 +16,15 @@ export function ProjectCard({
   const photoCount = project.photos.length;
 
   return (
-    <article className="surface-panel group flex flex-col overflow-hidden transition-colors duration-200 hover:border-primary/40">
+    <article className="surface-panel group relative flex flex-col overflow-hidden transition-colors duration-200 hover:border-primary/40">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-3 top-3 z-10 h-5 w-5 rounded-tr border-r border-t border-primary/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+      />
       <button
         type="button"
         onClick={() => onInspect(project, 0)}
@@ -136,6 +145,21 @@ export function ProjectLightbox({
 
   useEffect(() => {
     if (!project) return;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = document.body.style.paddingRight;
+    document.body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPaddingRight;
+    };
+  }, [project]);
+
+  useEffect(() => {
+    if (!project) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
       if (event.key === "ArrowRight" && project.photos.length > 1) {
@@ -150,11 +174,12 @@ export function ProjectLightbox({
   }, [project, onClose]);
 
   if (!project) return null;
+  if (typeof document === "undefined") return null;
 
   const currentPhoto = project.photos[index] ?? project.photos[0];
   const hasMultiple = project.photos.length > 1;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
       role="dialog"
@@ -163,7 +188,7 @@ export function ProjectLightbox({
       onClick={onClose}
     >
       <div
-        className="surface-panel relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden"
+        className="surface-panel relative flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
@@ -185,7 +210,7 @@ export function ProjectLightbox({
           </button>
         </div>
 
-        <div className="overflow-y-auto">
+        <div className="overflow-y-auto overscroll-contain">
           <div className="relative bg-black/40">
             {currentPhoto ? (
               <img
@@ -238,14 +263,27 @@ export function ProjectLightbox({
             </div>
           ) : null}
 
-          <div className="grid gap-5 border-t border-border p-5 sm:grid-cols-[1.3fr_1fr]">
+          <div className="grid gap-5 border-t border-border p-5 sm:grid-cols-[1.4fr_1fr] sm:p-6">
             <div>
+              <p className="font-mono text-[11px] uppercase tracking-wider text-primary">
+                {project.category}
+              </p>
               {currentPhoto?.caption ? (
-                <p className="font-mono text-xs text-primary">{currentPhoto.caption}</p>
+                <p className="mt-1 font-mono text-xs text-muted-foreground">{currentPhoto.caption}</p>
               ) : null}
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {project.description}
               </p>
+              {project.highlights.length > 0 ? (
+                <ul className="mt-4 space-y-1.5 border-t border-border/70 pt-4 text-xs text-muted-foreground">
+                  {project.highlights.map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-primary" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
             <div className="flex flex-col justify-between gap-4">
               <div className="flex flex-wrap gap-1.5">
@@ -270,6 +308,7 @@ export function ProjectLightbox({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

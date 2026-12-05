@@ -113,13 +113,27 @@ function ContactPage() {
 
   return (
     <SiteLayout>
-      <section className="border-b border-border/70">
-        <div className="container-base py-14 sm:py-16">
-          <p className="font-mono text-xs uppercase tracking-widest text-primary">Kontak</p>
+      <section className="relative overflow-hidden border-b border-border/70">
+        <div
+          aria-hidden="true"
+          className="bg-dots pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="animate-float-slow pointer-events-none absolute -right-16 -top-24 hidden h-72 w-72 rounded-full bg-secondary/[0.04] blur-3xl dark:block dark:bg-secondary/10"
+        />
+        <div className="container-base relative py-14 sm:py-16">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 top-4 hidden select-none font-display text-8xl font-normal leading-none tracking-tight text-foreground/[0.01] lg:block"
+          >
+            
+          </span>
+          <p className="font-mono text-sm uppercase tracking-widest text-primary/70">Kontak</p>
           <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-5xl">
             Mari terhubung &amp; berdiskusi
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground/70 sm:text-base">
             Terbuka untuk kesempatan magang, kolaborasi pengembangan Web, UI/UX, maupun proyek
             robotika. Pilih kanal yang paling nyaman untuk menghubungi saya.
           </p>
@@ -135,7 +149,7 @@ function ContactPage() {
             return (
               <div
                 key={channel.label}
-                className="surface-panel flex flex-col justify-between p-5 transition-colors hover:border-primary/40"
+                className="surface-panel flex flex-col justify-between p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40"
               >
                 <div className="flex items-start gap-4">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-border bg-[var(--color-surface-2)] text-primary">
@@ -161,8 +175,8 @@ function ContactPage() {
                     >
                       {isCopied ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-emerald-400" />
-                          <span className="text-emerald-400">Tersalin</span>
+                          <Check className="h-3.5 w-3.5 text-primary" />
+                          <span className="text-primary">Tersalin</span>
                         </>
                       ) : (
                         <>
