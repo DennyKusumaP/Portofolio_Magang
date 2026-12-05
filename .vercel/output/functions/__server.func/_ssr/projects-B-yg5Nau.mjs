@@ -1,5 +1,6 @@
 import { j as jsxRuntimeExports, r as reactExports } from "../_libs/react.mjs";
-import { I as Images, E as Expand, a as ArrowUpRight, X, C as ChevronLeft, b as ChevronRight } from "../_libs/lucide-react.mjs";
+import { r as reactDomExports } from "../_libs/react-dom.mjs";
+import { I as Images, E as Expand, b as ArrowUpRight, X, C as ChevronLeft, c as ChevronRight } from "../_libs/lucide-react.mjs";
 function ProjectCard({
   project,
   onInspect,
@@ -7,7 +8,21 @@ function ProjectCard({
 }) {
   const cover = project.photos[0];
   const photoCount = project.photos.length;
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "surface-panel group flex flex-col overflow-hidden transition-colors duration-200 hover:border-primary/40", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("article", { className: "surface-panel group relative flex flex-col overflow-hidden transition-colors duration-200 hover:border-primary/40", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "span",
+      {
+        "aria-hidden": "true",
+        className: "pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "span",
+      {
+        "aria-hidden": "true",
+        className: "pointer-events-none absolute right-3 top-3 z-10 h-5 w-5 rounded-tr border-r border-t border-primary/50 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+      }
+    ),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "button",
       {
@@ -102,6 +117,20 @@ function ProjectLightbox({
   }, [project, initialIndex]);
   reactExports.useEffect(() => {
     if (!project) return;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = document.body.style.paddingRight;
+    document.body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPaddingRight;
+    };
+  }, [project]);
+  reactExports.useEffect(() => {
+    if (!project) return;
     const handleKeyDown = (event) => {
       if (event.key === "Escape") onClose();
       if (event.key === "ArrowRight" && project.photos.length > 1) {
@@ -115,112 +144,121 @@ function ProjectLightbox({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [project, onClose]);
   if (!project) return null;
+  if (typeof document === "undefined") return null;
   const currentPhoto = project.photos[index] ?? project.photos[0];
   const hasMultiple = project.photos.length > 1;
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(
-    "div",
-    {
-      className: "fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm",
-      role: "dialog",
-      "aria-modal": "true",
-      "aria-label": `Galeri ${project.title}`,
-      onClick: onClose,
-      children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
-        "div",
-        {
-          className: "surface-panel relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden",
-          onClick: (event) => event.stopPropagation(),
-          children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between border-b border-border px-5 py-3.5", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "font-mono text-[11px] tracking-wide text-primary", children: [
-                  project.role,
-                  " · ",
-                  project.year
+  return reactDomExports.createPortal(
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "div",
+      {
+        className: "fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": `Galeri ${project.title}`,
+        onClick: onClose,
+        children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "div",
+          {
+            className: "surface-panel relative flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden",
+            onClick: (event) => event.stopPropagation(),
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between border-b border-border px-5 py-3.5", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "font-mono text-[11px] tracking-wide text-primary", children: [
+                    project.role,
+                    " · ",
+                    project.year
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "truncate font-display text-lg font-semibold text-foreground", children: project.title })
                 ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "truncate font-display text-lg font-semibold text-foreground", children: project.title })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "button",
-                {
-                  type: "button",
-                  onClick: onClose,
-                  className: "rounded-lg border border-border bg-[var(--color-surface-2)] p-2 text-muted-foreground transition-colors hover:text-foreground",
-                  "aria-label": "Tutup preview",
-                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { className: "h-4 w-4" })
-                }
-              )
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "overflow-y-auto", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative bg-black/40", children: [
-                currentPhoto ? /* @__PURE__ */ jsxRuntimeExports.jsx(
-                  "img",
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "button",
                   {
-                    src: currentPhoto.src,
-                    alt: currentPhoto.alt,
-                    className: "max-h-[58vh] w-full object-contain"
+                    type: "button",
+                    onClick: onClose,
+                    className: "rounded-lg border border-border bg-[var(--color-surface-2)] p-2 text-muted-foreground transition-colors hover:text-foreground",
+                    "aria-label": "Tutup preview",
+                    children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { className: "h-4 w-4" })
                   }
-                ) : null,
-                hasMultiple ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "button",
-                    {
-                      type: "button",
-                      onClick: () => setIndex((prev) => (prev - 1 + project.photos.length) % project.photos.length),
-                      className: "absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-border bg-background/85 p-2 text-foreground backdrop-blur-sm transition hover:border-primary",
-                      "aria-label": "Foto sebelumnya",
-                      children: /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronLeft, { className: "h-5 w-5" })
-                    }
-                  ),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "button",
-                    {
-                      type: "button",
-                      onClick: () => setIndex((prev) => (prev + 1) % project.photos.length),
-                      className: "absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-border bg-background/85 p-2 text-foreground backdrop-blur-sm transition hover:border-primary",
-                      "aria-label": "Foto berikutnya",
-                      children: /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { className: "h-5 w-5" })
-                    }
-                  )
-                ] }) : null
+                )
               ] }),
-              hasMultiple ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-2 overflow-x-auto border-t border-border bg-[var(--color-background)] px-5 py-3", children: project.photos.map((photo, photoIdx) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "button",
-                {
-                  type: "button",
-                  onClick: () => setIndex(photoIdx),
-                  className: `h-14 w-24 shrink-0 overflow-hidden rounded-md border transition ${photoIdx === index ? "border-primary ring-1 ring-primary" : "border-border opacity-60 hover:opacity-100"}`,
-                  children: /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: photo.src, alt: photo.alt, className: "h-full w-full object-cover" })
-                },
-                `${photo.src}-${photoIdx}`
-              )) }) : null,
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid gap-5 border-t border-border p-5 sm:grid-cols-[1.3fr_1fr]", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-                  currentPhoto?.caption ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-mono text-xs text-primary", children: currentPhoto.caption }) : null,
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-2 text-sm leading-relaxed text-muted-foreground", children: project.description })
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col justify-between gap-4", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-1.5", children: project.tags.map((tag) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tech-tag font-mono text-[11px]", children: tag }, tag)) }),
-                  project.url ? /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                    "a",
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "overflow-y-auto overscroll-contain", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative bg-black/40", children: [
+                  currentPhoto ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    "img",
                     {
-                      href: project.url,
-                      target: "_blank",
-                      rel: "noopener noreferrer",
-                      className: "inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90",
-                      children: [
-                        project.linkLabel ?? "Buka Tautan Proyek",
-                        /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowUpRight, { className: "h-4 w-4" })
-                      ]
+                      src: currentPhoto.src,
+                      alt: currentPhoto.alt,
+                      className: "max-h-[58vh] w-full object-contain"
                     }
-                  ) : null
+                  ) : null,
+                  hasMultiple ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(
+                      "button",
+                      {
+                        type: "button",
+                        onClick: () => setIndex((prev) => (prev - 1 + project.photos.length) % project.photos.length),
+                        className: "absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-border bg-background/85 p-2 text-foreground backdrop-blur-sm transition hover:border-primary",
+                        "aria-label": "Foto sebelumnya",
+                        children: /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronLeft, { className: "h-5 w-5" })
+                      }
+                    ),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(
+                      "button",
+                      {
+                        type: "button",
+                        onClick: () => setIndex((prev) => (prev + 1) % project.photos.length),
+                        className: "absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-border bg-background/85 p-2 text-foreground backdrop-blur-sm transition hover:border-primary",
+                        "aria-label": "Foto berikutnya",
+                        children: /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { className: "h-5 w-5" })
+                      }
+                    )
+                  ] }) : null
+                ] }),
+                hasMultiple ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-2 overflow-x-auto border-t border-border bg-[var(--color-background)] px-5 py-3", children: project.photos.map((photo, photoIdx) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: () => setIndex(photoIdx),
+                    className: `h-14 w-24 shrink-0 overflow-hidden rounded-md border transition ${photoIdx === index ? "border-primary ring-1 ring-primary" : "border-border opacity-60 hover:opacity-100"}`,
+                    children: /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: photo.src, alt: photo.alt, className: "h-full w-full object-cover" })
+                  },
+                  `${photo.src}-${photoIdx}`
+                )) }) : null,
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid gap-5 border-t border-border p-5 sm:grid-cols-[1.4fr_1fr] sm:p-6", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-mono text-[11px] uppercase tracking-wider text-primary", children: project.category }),
+                    currentPhoto?.caption ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1 font-mono text-xs text-muted-foreground", children: currentPhoto.caption }) : null,
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-2 text-sm leading-relaxed text-muted-foreground", children: project.description }),
+                    project.highlights.length > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "mt-4 space-y-1.5 border-t border-border/70 pt-4 text-xs text-muted-foreground", children: project.highlights.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: "flex items-start gap-2", children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mt-1.5 h-1 w-1 shrink-0 rounded-full bg-primary" }),
+                      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: item })
+                    ] }, item)) }) : null
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col justify-between gap-4", children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-1.5", children: project.tags.map((tag) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tech-tag font-mono text-[11px]", children: tag }, tag)) }),
+                    project.url ? /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                      "a",
+                      {
+                        href: project.url,
+                        target: "_blank",
+                        rel: "noopener noreferrer",
+                        className: "inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90",
+                        children: [
+                          project.linkLabel ?? "Buka Tautan Proyek",
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowUpRight, { className: "h-4 w-4" })
+                        ]
+                      }
+                    ) : null
+                  ] })
                 ] })
               ] })
-            ] })
-          ]
-        }
-      )
-    }
+            ]
+          }
+        )
+      }
+    ),
+    document.body
   );
 }
 const NutriTumbuh2 = "/assets/NutriTumbuh2-D-QfhJMx.png";

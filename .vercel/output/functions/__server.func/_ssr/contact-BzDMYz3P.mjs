@@ -1,6 +1,6 @@
 import { r as reactExports, j as jsxRuntimeExports } from "../_libs/react.mjs";
-import { S as SiteLayout } from "./SiteLayout-DnkMOyu4.mjs";
-import { c as Check, d as Copy, a as ArrowUpRight, M as Mail, e as MessageSquare, f as MapPin } from "../_libs/lucide-react.mjs";
+import { S as SiteLayout } from "./SiteLayout-BO6jNKvr.mjs";
+import { d as Check, e as Copy, b as ArrowUpRight, M as Mail, f as MessageSquare, g as MapPin } from "../_libs/lucide-react.mjs";
 import "../_libs/tanstack__react-router.mjs";
 import "../_libs/tanstack__router-core.mjs";
 import "../_libs/tanstack__history.mjs";
@@ -15,7 +15,7 @@ import "crypto";
 import "async_hooks";
 import "stream";
 import "../_libs/isbot.mjs";
-import "./router-yjYaA6oF.mjs";
+import "./router-BXz3MmX7.mjs";
 import "../_libs/tanstack__react-query.mjs";
 import "../_libs/tanstack__query-core.mjs";
 const channels = [{
@@ -72,15 +72,20 @@ function ContactPage() {
     }
   };
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(SiteLayout, { children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "border-b border-border/70", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container-base py-14 sm:py-16", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-mono text-xs uppercase tracking-widest text-primary", children: "Kontak" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "mt-3 font-display text-3xl font-bold tracking-tight sm:text-5xl", children: "Mari terhubung & berdiskusi" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base", children: "Terbuka untuk kesempatan magang, kolaborasi pengembangan Web, UI/UX, maupun proyek robotika. Pilih kanal yang paling nyaman untuk menghubungi saya." })
-    ] }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "relative overflow-hidden border-b border-border/70", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { "aria-hidden": "true", className: "bg-dots pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { "aria-hidden": "true", className: "animate-float-slow pointer-events-none absolute -right-16 -top-24 hidden h-72 w-72 rounded-full bg-secondary/[0.04] blur-3xl" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container-base relative py-14 sm:py-16", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "aria-hidden": "true", className: "pointer-events-none absolute right-0 top-4 hidden select-none font-display text-8xl font-normal leading-none tracking-tight text-foreground/[0.01] lg:block" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-mono text-sm uppercase tracking-widest text-primary/70", children: "Kontak" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "mt-3 font-display text-3xl font-bold tracking-tight sm:text-5xl", children: "Mari terhubung & berdiskusi" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground/70 sm:text-base", children: "Terbuka untuk kesempatan magang, kolaborasi pengembangan Web, UI/UX, maupun proyek robotika. Pilih kanal yang paling nyaman untuk menghubungi saya." })
+      ] })
+    ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "container-base py-12", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid gap-4 md:grid-cols-2 lg:grid-cols-3", children: channels.map((channel) => {
       const isMail = channel.href.startsWith("mailto:");
       const isCopied = copiedLabel === channel.label;
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "surface-panel flex flex-col justify-between p-5 transition-colors hover:border-primary/40", children: [
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "surface-panel flex flex-col justify-between p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-4", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-border bg-[var(--color-surface-2)] text-primary", children: channel.icon }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0 flex-1", children: [
@@ -91,8 +96,8 @@ function ContactPage() {
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-4 flex items-center justify-between border-t border-border/70 pt-3", children: [
           channel.copyValue ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", onClick: () => handleCopy(channel.label, channel.copyValue), className: "inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground", children: isCopied ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { className: "h-3.5 w-3.5 text-emerald-400" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-emerald-400", children: "Tersalin" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { className: "h-3.5 w-3.5 text-primary" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-primary", children: "Tersalin" })
           ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(Copy, { className: "h-3.5 w-3.5" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Salin" })

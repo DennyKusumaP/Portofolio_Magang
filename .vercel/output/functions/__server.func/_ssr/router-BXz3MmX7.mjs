@@ -15,7 +15,7 @@ import "crypto";
 import "async_hooks";
 import "stream";
 import "../_libs/isbot.mjs";
-const appCss = "/assets/styles-CkvTyA1p.css";
+const appCss = "/assets/styles-DH_O4SJn.css";
 function reportLovableError(error, context = {}) {
   if (typeof window === "undefined") return;
   window.__lovableEvents?.captureException?.(
@@ -93,6 +93,7 @@ const Route$3 = createRootRouteWithContext()({
         content: "Portofolio Denny Kusuma Putra — Mahasiswa S1 Teknik Informatika UNESA, Web Developer, UI/UX Designer, dan Ketua Divisi Robot Sepak Bola Humanoid."
       },
       { name: "author", content: "Denny Kusuma Putra" },
+      { name: "theme-color", content: "#121110" },
       { property: "og:title", content: "Denny Kusuma Putra — Portofolio" },
       {
         property: "og:description",
@@ -117,9 +118,13 @@ const Route$3 = createRootRouteWithContext()({
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent
 });
+const themeInitScript = `(function(){try{var t=localStorage.getItem("theme");var d=t!=="light";var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";}catch(e){document.documentElement.classList.add("dark");}})();`;
 function RootShell({ children }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("html", { lang: "id", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("head", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(HeadContent, {}) }),
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("html", { lang: "id", suppressHydrationWarning: true, children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("head", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("script", { dangerouslySetInnerHTML: { __html: themeInitScript } }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(HeadContent, {})
+    ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("body", { children: [
       children,
       /* @__PURE__ */ jsxRuntimeExports.jsx(Scripts, {})
@@ -130,7 +135,7 @@ function RootComponent() {
   const { queryClient } = Route$3.useRouteContext();
   return /* @__PURE__ */ jsxRuntimeExports.jsx(QueryClientProvider, { client: queryClient, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Outlet, {}) });
 }
-const $$splitComponentImporter$2 = () => import("./projects-D6NCHzVS.mjs");
+const $$splitComponentImporter$2 = () => import("./projects-D9qBw5QI.mjs");
 const Route$2 = createFileRoute("/projects")({
   head: () => ({
     meta: [{
@@ -148,7 +153,7 @@ const Route$2 = createFileRoute("/projects")({
   }),
   component: lazyRouteComponent($$splitComponentImporter$2, "component")
 });
-const $$splitComponentImporter$1 = () => import("./contact-CEIyfKl2.mjs");
+const $$splitComponentImporter$1 = () => import("./contact-BzDMYz3P.mjs");
 const Route$1 = createFileRoute("/contact")({
   head: () => ({
     meta: [{
@@ -166,8 +171,8 @@ const Route$1 = createFileRoute("/contact")({
   }),
   component: lazyRouteComponent($$splitComponentImporter$1, "component")
 });
-const Foto_Profil = "/assets/Foto-Profil-BJsJqnPr.jpeg";
-const $$splitComponentImporter = () => import("./routes-BscMHfMP.mjs");
+const FotoProfil = "/assets/Foto-Profil-BJsJqnPr.jpeg";
+const $$splitComponentImporter = () => import("./routes-BdBGXg4q.mjs");
 const Route = createFileRoute("/")({
   head: () => ({
     meta: [{
@@ -183,7 +188,7 @@ const Route = createFileRoute("/")({
       content: "Web Developer, 3D Modeling & Ketua Tim KRSBI-H Dewo Robotic UNESA (Juara 3 KSTI 2026)."
     }, {
       property: "og:image",
-      content: Foto_Profil
+      content: FotoProfil
     }]
   }),
   component: lazyRouteComponent($$splitComponentImporter, "component")
@@ -224,6 +229,6 @@ const router = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProper
   getRouter
 }, Symbol.toStringTag, { value: "Module" }));
 export {
-  Foto_Profil as F,
+  FotoProfil as F,
   router as r
 };
