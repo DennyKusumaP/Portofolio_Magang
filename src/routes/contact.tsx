@@ -120,7 +120,7 @@ function ContactPage() {
         />
         <div
           aria-hidden="true"
-          className="animate-float-slow pointer-events-none absolute -right-16 -top-24 hidden h-72 w-72 rounded-full bg-secondary/[0.04] blur-3xl dark:block dark:bg-secondary/10"
+          className="animate-float-slow pointer-events-none absolute -right-16 -top-24 hidden h-72 w-72 rounded-full bg-secondary/[0.04] blur-3xl"
         />
         <div className="container-base relative py-14 sm:py-16">
           <span

@@ -82,7 +82,7 @@ function Hero() {
   return (
     <section className="relative overflow-x-clip border-b border-border/70">
       <div className="bg-blueprint pointer-events-none absolute inset-0 opacity-40 [mask-image:linear-gradient(to_bottom,black_45%,transparent)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden dark:block">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden">
         <div className="animate-float-slow absolute -left-24 top-6 h-72 w-72 rounded-full bg-primary/[0.045] blur-3xl dark:bg-primary/15" />
         <div className="animate-float-slow absolute -right-20 top-1/3 h-80 w-80 rounded-full bg-secondary/[0.03] blur-3xl [animation-delay:-4s] dark:bg-secondary/10" />
       </div>
@@ -525,7 +525,7 @@ function ClosingCTA() {
         />
         <div
           aria-hidden="true"
-          className="animate-float-slow pointer-events-none absolute -right-12 -top-20 hidden h-56 w-56 rounded-full bg-primary/[0.05] blur-3xl dark:block dark:bg-primary/20"
+          className="animate-float-slow pointer-events-none absolute -right-12 -top-20 hidden h-56 w-56 rounded-full bg-primary/[0.05] blur-3xl"
         />
 
         <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">

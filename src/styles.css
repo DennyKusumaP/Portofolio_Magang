@@ -70,30 +70,30 @@
 
 .dark {
   color-scheme: dark;
-  /* Slate-teal dark engineering palette */
-  --background: oklch(0.145 0.016 218);
-  --foreground: oklch(0.95 0.008 218);
-  --surface: oklch(0.185 0.02 220);
-  --surface-2: oklch(0.225 0.024 220);
-  --card: oklch(0.185 0.02 220);
-  --card-foreground: oklch(0.95 0.008 218);
-  --popover: oklch(0.185 0.02 220);
-  --popover-foreground: oklch(0.95 0.008 218);
-  --primary: oklch(0.76 0.145 182);
-  --primary-foreground: oklch(0.14 0.02 218);
-  --secondary: oklch(0.79 0.145 72);
-  --secondary-foreground: oklch(0.15 0.02 218);
-  --muted: oklch(0.24 0.02 220);
-  --muted-foreground: oklch(0.7 0.018 220);
-  --accent: oklch(0.76 0.145 182);
-  --accent-foreground: oklch(0.14 0.02 218);
-  --destructive: oklch(0.65 0.22 25);
+  /* Netral hangat: near-black dengan aksen bone & taupe (tanpa neon) */
+  --background: oklch(0.145 0.003 80);
+  --foreground: oklch(0.94 0.004 80);
+  --surface: oklch(0.19 0.004 80);
+  --surface-2: oklch(0.235 0.005 80);
+  --card: oklch(0.19 0.004 80);
+  --card-foreground: oklch(0.94 0.004 80);
+  --popover: oklch(0.19 0.004 80);
+  --popover-foreground: oklch(0.94 0.004 80);
+  --primary: oklch(0.86 0.014 80);
+  --primary-foreground: oklch(0.16 0.004 80);
+  --secondary: oklch(0.68 0.018 75);
+  --secondary-foreground: oklch(0.15 0.004 80);
+  --muted: oklch(0.235 0.005 80);
+  --muted-foreground: oklch(0.7 0.008 80);
+  --accent: oklch(0.86 0.014 80);
+  --accent-foreground: oklch(0.16 0.004 80);
+  --destructive: oklch(0.62 0.16 27);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 13%);
-  --ring: oklch(0.76 0.145 182);
+  --border: oklch(1 0 0 / 8.5%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.86 0.014 80);
 
-  --grid-line: oklch(1 0 0 / 0.035);
+  --grid-line: oklch(1 0 0 / 0.03);
   --shadow-card: 0 1px 0 oklch(1 0 0 / 0.04) inset, 0 16px 40px -24px oklch(0 0 0 / 0.65);
 }
 

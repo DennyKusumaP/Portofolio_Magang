@@ -89,7 +89,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Portofolio Denny Kusuma Putra — Mahasiswa S1 Teknik Informatika UNESA, Web Developer, UI/UX Designer, dan Ketua Divisi Robot Sepak Bola Humanoid.",
       },
       { name: "author", content: "Denny Kusuma Putra" },
-      { name: "theme-color", content: "#040c0f" },
+      { name: "theme-color", content: "#121110" },
       { property: "og:title", content: "Denny Kusuma Putra — Portofolio" },
       {
         property: "og:description",

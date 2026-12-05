@@ -49,7 +49,7 @@ function ProjectsPage() {
         />
         <div
           aria-hidden="true"
-          className="animate-float-slow pointer-events-none absolute -right-16 -top-24 hidden h-72 w-72 rounded-full bg-primary/[0.05] blur-3xl dark:block dark:bg-primary/15"
+          className="animate-float-slow pointer-events-none absolute -right-16 -top-24 hidden h-72 w-72 rounded-full bg-primary/[0.05] blur-3xl"
         />
         <div className="container-base relative py-14 sm:py-16">
           <span

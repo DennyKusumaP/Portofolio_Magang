@@ -15,7 +15,7 @@ export function SiteLayout({ children }: { children?: ReactNode }) {
 
   return (
     <div className="relative flex min-h-screen flex-col">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 hidden overflow-hidden dark:block">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 hidden overflow-hidden">
         <div className="absolute -left-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-primary/[0.04] blur-[110px] dark:bg-primary/[0.12]" />
         <div className="absolute -bottom-40 -right-32 h-[26rem] w-[26rem] rounded-full bg-secondary/[0.03] blur-[110px] dark:bg-secondary/[0.08]" />
       </div>

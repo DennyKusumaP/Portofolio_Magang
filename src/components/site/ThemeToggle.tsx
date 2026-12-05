@@ -6,7 +6,7 @@ type Theme = "light" | "dark";
 const STORAGE_KEY = "theme";
 
 const themeColor: Record<Theme, string> = {
-  dark: "#040c0f",
+  dark: "#121110",
   light: "#fdfcf9",
 };
 
